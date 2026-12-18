@@ -228,9 +228,7 @@ describe('Item 2: G4 Real Agent End-to-End Suite', () => {
     }, cpMgr);
 
     // 1. Waiting on stdin returns promptly because stdio[0] is 'ignore'
-    const stdinCmd = process.platform === 'win32'
-      ? 'powershell -NoProfile -Command "[Console]::In.ReadLine()"'
-      : 'cat';
+    const stdinCmd = 'node -e "process.stdin.resume()"';
 
     const startWait = Date.now();
     const stdinRes = await (engine as any).executeTool('run_command', { command: stdinCmd });
