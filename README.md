@@ -172,7 +172,7 @@ Report vulnerabilities privately via GitHub Security Advisories or xenide.harnes
 ## FAQ
 
 - **Does XENIDE phone home or require an account?** No. It connects only to the AI endpoints and tools you configure.
-- **Do my old X-CODE settings carry over?** Yes. On first launch, XENIDE copies legacy `X-CODE` / `Xlaude` `userData`, encrypted keys, and history automatically, and still reads `XCODE.md`, `.xcode`, and `.xcode/skills/`.
+- **Do my old XENIDE settings carry over?** Yes. On first launch, XENIDE copies legacy `X-CODE` / `Xlaude` `userData`, encrypted keys, and history automatically, and still reads `XCODE.md`, `.xcode`, and `.xcode/skills/`.
 
 ---
 
