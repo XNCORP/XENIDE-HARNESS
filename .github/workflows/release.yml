@@ -115,8 +115,8 @@ jobs:
         uses: actions/attest-build-provenance@c074443f1aee8d4aeeae555aebba3282517141b2 # v2.2.3
         with:
           subject-path: |
-            dist-artifacts/XENIDE SETUP.exe
-            dist-artifacts/XENIDE.exe
+            dist-artifacts/output/build/XENIDE SETUP.exe
+            dist-artifacts/output/build/XENIDE.exe
 
       - name: Extract Release Notes from CHANGELOG.md
         shell: pwsh
@@ -138,6 +138,6 @@ jobs:
           name: "XENIDE ${{ github.ref_name }}"
           body_path: "release-notes.md"
           files: |
-            dist-artifacts/XENIDE SETUP.exe
-            dist-artifacts/XENIDE.exe
+            dist-artifacts/output/build/XENIDE SETUP.exe
+            dist-artifacts/output/build/XENIDE.exe
             dist-artifacts/SHA256SUMS.txt
