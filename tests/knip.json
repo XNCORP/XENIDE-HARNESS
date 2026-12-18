@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "electron/main.ts",
+    "electron/preload.ts",
+    "scripts/*.cjs",
+    "tests/**/*.ts",
+    "tests/**/*.tsx"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "electron/**/*.ts",
+    "shared/**/*.{ts,d.ts}",
+    "scripts/*.cjs"
+  ]
+}

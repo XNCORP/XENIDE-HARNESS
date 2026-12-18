@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in XENIDE
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove any API keys, tokens, or private workspace paths from logs before submitting.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: XENIDE Version
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / Model
+      placeholder: "e.g. OpenRouter, Anthropic, Ollama (llama3)"
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (sanitized — NO API keys)
+      render: text
