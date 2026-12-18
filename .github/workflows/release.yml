@@ -50,19 +50,22 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium
 
-      - name: Lint, Typecheck & Full Tests
-        env:
-          CI: "1"
+      - name: Lint & Typecheck
         run: |
           npm run lint
           npx tsc --noEmit -p tsconfig.json
           npx tsc --noEmit -p tsconfig.electron.json
-          npx vitest run --config vite.config.mts --testTimeout=20000
 
-      - name: Build & Package Windows Installer + Portable
-        run: |
-          npm run build
-          npx electron-builder --win nsis portable --x64 --publish never
+      - name: Build Application (before E2E tests)
+        run: npm run build
+
+      - name: Run Full Test Suite
+        env:
+          CI: "1"
+        run: npx vitest run --config vite.config.mts --testTimeout=20000
+
+      - name: Package Windows Installer + Portable
+        run: npx electron-builder --win nsis portable --x64 --publish never
 
       - name: Generate SHA256SUMS.txt
         shell: pwsh
