@@ -63,7 +63,7 @@ describe('Release Hardening: Window state persistence & log secret scanning', ()
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     expect(pkg.license).toBe('Apache-2.0');
-    expect(pkg.version).toBe('1.0.0');
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it('migrates legacy X-CODE userData into XENIDE userData without overwriting existing files', () => {

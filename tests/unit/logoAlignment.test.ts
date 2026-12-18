@@ -15,7 +15,7 @@ describe('Fix 14: Logo and Brand Text Alignment', () => {
     // Logo img must have block, shrink-0 (or flex-shrink-0), w-5 h-5 or explicit dimensions
     expect(headerContent).toMatch(/<img[^>]*className="[^"]*block[^"]*"/);
     expect(headerContent).toMatch(/<img[^>]*className="[^"]*shrink-0[^"]*"/);
-    expect(headerContent).toMatch(/<img[^>]*className="[^"]*w-5\s+h-5[^"]*"/);
+    expect(headerContent).toMatch(/<img[^>]*className="[^"]*w-(?:5|6)\s+h-(?:5|6)[^"]*"/);
     // Must NOT have manual margin offsets like mt-1, -mt-1, mb-1
     expect(headerContent).not.toMatch(/<img[^>]*className="[^"]*(mt-|mb-)[^"]*"/);
   });

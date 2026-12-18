@@ -46,7 +46,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({ logoNode }) => {
               XENIDE Desktop
             </h3>
             <Badge tone="accent" className="font-mono">
-              v1.0.0
+              v1.0.1
             </Badge>
           </div>
           <p className="text-[12px] text-secondary mt-1.5 leading-normal">

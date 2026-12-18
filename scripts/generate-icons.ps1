@@ -59,7 +59,7 @@ export const XENIDE_LOGO_DATA_URL = 'data:image/png;base64,$b64';
 [System.IO.File]::WriteAllText($logoTsPath, $tsContent, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "Saved logoBase64.ts: $logoTsPath"
 
-# Package into Windows .ICO
+# Package into Windows .ICO (PNG for 256x256, 32-bit BGRA BMP DIB for <= 128x128)
 $icoPath = Join-Path $buildDir 'icon.ico'
 $icoStream = New-Object System.IO.MemoryStream
 $writer = New-Object System.IO.BinaryWriter($icoStream)
@@ -68,18 +68,54 @@ $writer.Write([uint16]0) # Reserved
 $writer.Write([uint16]1) # Type: 1 = Icon
 $writer.Write([uint16]$bitmaps.Count)
 
-$pngBuffers = @()
-foreach ($bmp in $bitmaps) {
+$frameBuffers = @()
+for ($i = 0; $i -lt $bitmaps.Count; $i++) {
+    $bmp = $bitmaps[$i]
+    $sz = $sizes[$i]
     $ms = New-Object System.IO.MemoryStream
-    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-    $pngBuffers += $ms.ToArray()
+    if ($sz -ge 256) {
+        $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+    } else {
+        $bw = New-Object System.IO.BinaryWriter($ms)
+        $andRowBytes = [int]([Math]::Ceiling($sz / 32.0) * 4)
+        $andBytes = $andRowBytes * $sz
+        $xorBytes = $sz * $sz * 4
+
+        # BITMAPINFOHEADER (40 bytes)
+        $bw.Write([uint32]40)
+        $bw.Write([int32]$sz)
+        $bw.Write([int32]($sz * 2))
+        $bw.Write([uint16]1)
+        $bw.Write([uint16]32)
+        $bw.Write([uint32]0)
+        $bw.Write([uint32]$xorBytes)
+        $bw.Write([int32]0)
+        $bw.Write([int32]0)
+        $bw.Write([uint32]0)
+        $bw.Write([uint32]0)
+
+        # Bottom-up 32bpp BGRA pixel data
+        for ($y = $sz - 1; $y -ge 0; $y--) {
+            for ($x = 0; $x -lt $sz; $x++) {
+                $px = $bmp.GetPixel($x, $y)
+                $bw.Write([byte]$px.B)
+                $bw.Write([byte]$px.G)
+                $bw.Write([byte]$px.R)
+                $bw.Write([byte]$px.A)
+            }
+        }
+        # AND mask (zeros, alpha channel handles transparency)
+        $bw.Write((New-Object byte[] $andBytes))
+        $bw.Flush()
+    }
+    $frameBuffers += ,($ms.ToArray())
     $ms.Dispose()
 }
 
 $offset = 6 + (16 * $bitmaps.Count)
 for ($i = 0; $i -lt $bitmaps.Count; $i++) {
     $sz = $sizes[$i]
-    $buf = $pngBuffers[$i]
+    $buf = $frameBuffers[$i]
     $w = if ($sz -ge 256) { [byte]0 } else { [byte]$sz }
     $h = if ($sz -ge 256) { [byte]0 } else { [byte]$sz }
     $writer.Write($w)
@@ -93,7 +129,7 @@ for ($i = 0; $i -lt $bitmaps.Count; $i++) {
     $offset += $buf.Length
 }
 
-foreach ($buf in $pngBuffers) {
+foreach ($buf in $frameBuffers) {
     $writer.Write($buf)
 }
 

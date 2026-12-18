@@ -13,7 +13,6 @@ import {
   X,
   FileText,
   Image as ImageIcon,
-  Mic,
   PanelLeftOpen,
   Settings,
   ChevronDown,
@@ -307,45 +306,8 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     }
   };
 
-  const [isListening, setIsListening] = useState(false);
-  const recognitionRef = useRef<any>(null);
-
-  const toggleListening = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      return;
-    }
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-    } else {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.onresult = (event: any) => {
-          let transcript = '';
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
-            transcript += event.results[i][0].transcript;
-          }
-          if (transcript) {
-            setInput((prev) => (prev ? prev + ' ' + transcript : transcript));
-          }
-        };
-        recognition.onerror = () => setIsListening(false);
-        recognition.onend = () => setIsListening(false);
-        recognition.start();
-        recognitionRef.current = recognition;
-        setIsListening(true);
-      } catch {
-        setIsListening(false);
-      }
-    }
-  };
-
   useEffect(() => {
     return () => {
-      try { recognitionRef.current?.stop(); } catch {}
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (queueDequeueTimerRef.current) clearTimeout(queueDequeueTimerRef.current);
       if (activeDragCleanupRef.current) activeDragCleanupRef.current();
@@ -1833,7 +1795,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
             </button>
           </div>
 
-          {/* Right: model picker, mic icon, send button */}
+          {/* Right: model picker, send button */}
           <div className="flex items-center space-x-1 sm:space-x-1.5">
             <ModelEffortSelector
               config={config}
@@ -1851,19 +1813,6 @@ export const ChatMode: React.FC<ChatModeProps> = ({
               variant="chat"
               onSaveConfig={onSaveConfig}
             />
-
-            {/* Mic Dictation Button */}
-            <button
-              type="button"
-              onClick={toggleListening}
-              className={`w-7 h-7 flex items-center justify-center rounded-[8px] transition-colors cursor-pointer ${isListening
-                ? 'text-danger bg-danger/10'
-                : 'text-secondary hover:text-primary hover:bg-hover'
-                }`}
-              title={isListening ? 'Stop listening' : 'Voice dictation'}
-            >
-              <Mic className="w-3.5 h-3.5" />
-            </button>
 
             {/* Unified Send / Stop 32x32 button */}
             <SendStopButton

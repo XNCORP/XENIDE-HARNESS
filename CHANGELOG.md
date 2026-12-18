@@ -4,6 +4,13 @@ All notable changes to XENIDE are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-18
+
+### Changed
+- Updated XENIDE app icon (`.ico`, `.png`, `favicon.png`, and UI logo) with valid 32bpp BMP DIB icon frames for Windows `.exe` and installer.
+- Increased header logo size (`24px`) and aligned `XENIDE` title vertically.
+- Removed unused voice dictation mic button from Chat composer.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

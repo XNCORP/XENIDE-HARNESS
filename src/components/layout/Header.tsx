@@ -28,9 +28,9 @@ export const Header: React.FC<HeaderProps> = ({
         <img
           src={XENIDE_LOGO_DATA_URL}
           alt="XENIDE"
-          className="w-5 h-5 block shrink-0 flex-shrink-0 rounded-[4px] object-contain shadow-xs select-none"
+          className="w-6 h-6 block shrink-0 flex-shrink-0 rounded-[5px] object-contain shadow-xs select-none"
         />
-        <span className="text-[13px] font-semibold text-primary tracking-tight leading-none flex items-center">
+        <span className="h-6 inline-flex items-center translate-y-[2px] text-[13.5px] font-semibold text-primary tracking-[0.02em] leading-none">
           XENIDE
         </span>
       </div>
