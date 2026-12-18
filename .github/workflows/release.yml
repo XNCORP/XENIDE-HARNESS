@@ -62,7 +62,7 @@ jobs:
       - name: Run Full Test Suite
         env:
           CI: "1"
-        run: npx vitest run --config vite.config.mts --testTimeout=20000
+        run: npx vitest run --config vite.config.mts --testTimeout=20000 --maxWorkers=2
 
       - name: Package Windows Installer + Portable
         run: npx electron-builder --win nsis portable --x64 --publish never
