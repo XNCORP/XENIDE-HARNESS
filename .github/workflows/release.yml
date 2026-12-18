@@ -123,7 +123,8 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}" -replace '^v', ''
           $raw = Get-Content -Path "CHANGELOG.md" -Raw
-          if ($raw -match "(?ms)^## \[\Q$tag\E\].*?(?=^## \[|\z)") {
+          $escapedTag = [regex]::Escape($tag)
+          if ($raw -match "(?ms)^## \[$escapedTag\].*?(?=^## \[|\z)") {
             $notes = $Matches[0].Trim()
           } else {
             $notes = "Release ${{ github.ref_name }} (unsigned build)."
