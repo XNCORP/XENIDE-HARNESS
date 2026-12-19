@@ -40,11 +40,11 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenSettings}
-          className="w-8 h-8 flex items-center justify-center rounded-[8px] hover:bg-hover text-secondary hover:text-primary transition-colors focus-visible:ring-2 focus-visible:ring-border-focus focus:outline-none cursor-pointer mr-1 shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-[8px] hover:bg-hover text-secondary hover:text-primary transition-colors focus-visible:ring-2 focus-visible:ring-border-focus focus:outline-none cursor-pointer mr-3 shrink-0"
           title="Settings"
           aria-label="Open Settings"
         >
-          <Settings className="w-4 h-4" />
+          <Settings className="w-[18px] h-[18px]" />
         </button>
 
         <WindowControls />
