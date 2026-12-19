@@ -54,7 +54,7 @@ describe('Fix 8: rule matching on canonical paths and command tokens', () => {
     const res = evaluateToolPolicy({
       tool: 'run_command',
       input: { command: 'git status & del x' },
-      mode: 'auto-all',
+      mode: 'auto-edit',
       workspaceRoot: ws,
       userDataPath: userDir,
       rules: [

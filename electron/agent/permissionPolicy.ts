@@ -801,8 +801,8 @@ export function evaluateToolPolicy(params: {
     return withFlags({ action: 'ask', reason: 'Invalid permission rule was dropped on load; command requires approval.' });
   }
 
-  // Unsafe or compound commands require interactive confirmation ('ask') even if an allow rule matched
-  if (tool === 'run_command' && cmdAnalysis && cmdAnalysis.isCompoundOrUnsafe) {
+  // Unsafe or compound commands require interactive confirmation ('ask') unless mode is auto-all
+  if (tool === 'run_command' && cmdAnalysis && cmdAnalysis.isCompoundOrUnsafe && mode !== 'auto-all') {
     return withFlags({ action: 'ask', reason: cmdAnalysis.reason });
   }
 

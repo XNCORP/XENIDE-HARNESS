@@ -54,11 +54,11 @@ describe('R-05, R-06, R-07: Structured policy flags, outside-read modes, MCP abo
     expect(secretRes.isSecret).toBe(true);
     expect(secretRes.isOutside).toBe(false);
 
-    // 2. Compound command -> isCompound: true
+    // 2. Compound command -> isCompound: true (asks in ask/auto-edit, allowed in auto-all)
     const cmpRes = evaluateToolPolicy({
       tool: 'run_command',
       input: { command: 'echo ok && dir' },
-      mode: 'auto-all',
+      mode: 'ask',
       workspaceRoot: wsDir,
       userDataPath: udDir,
     });

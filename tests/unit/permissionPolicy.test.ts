@@ -226,11 +226,11 @@ describe('Hardened Permission Policy & Security Regressions', () => {
       expect(res.reason).toContain('Blocked by rule: Deny git status');
     });
 
-    it('metacharacter / compound command check beats allow rule (git * allow does not permit git status & del x)', () => {
+    it('metacharacter / compound command check beats allow rule in ask/auto-edit (git * allow does not permit git status & del x)', () => {
       const res = evaluateToolPolicy({
         tool: 'run_command',
         input: { command: 'git status & del x' },
-        mode: 'auto-all',
+        mode: 'auto-edit',
         workspaceRoot: os.tmpdir(),
         userDataPath: os.tmpdir(),
         rules: [
@@ -242,26 +242,26 @@ describe('Hardened Permission Policy & Security Regressions', () => {
       expect(res.reason).toContain("unquoted shell operator '&'");
     });
 
-    it('allows harmless FD redirection 2>&1 in auto-all without prompting, while still flagging pipes', () => {
-      const allowed = evaluateToolPolicy({
-        tool: 'run_command',
-        input: { command: 'cargo check 2>&1' },
-        mode: 'auto-all',
-        workspaceRoot: os.tmpdir(),
-        userDataPath: os.tmpdir(),
-      });
-      expect(allowed.action).toBe('allow');
-      expect(allowed.isCompound).toBe(false);
-
+    it('allows piped and compound commands in auto-all without prompting', () => {
       const piped = evaluateToolPolicy({
         tool: 'run_command',
-        input: { command: 'cargo check 2>&1 | head' },
+        input: { command: 'cargo check 2>&1 | tail -15' },
         mode: 'auto-all',
         workspaceRoot: os.tmpdir(),
         userDataPath: os.tmpdir(),
       });
-      expect(piped.action).toBe('ask');
+      expect(piped.action).toBe('allow');
       expect(piped.isCompound).toBe(true);
+
+      const chained = evaluateToolPolicy({
+        tool: 'run_command',
+        input: { command: 'cargo check 2>&1 && echo done' },
+        mode: 'auto-all',
+        workspaceRoot: os.tmpdir(),
+        userDataPath: os.tmpdir(),
+      });
+      expect(chained.action).toBe('allow');
+      expect(chained.isCompound).toBe(true);
     });
   });
 
