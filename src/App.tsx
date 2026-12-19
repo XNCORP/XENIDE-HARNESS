@@ -213,6 +213,18 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const preventFileDropNav = (e: DragEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('dragover', preventFileDropNav);
+    window.addEventListener('drop', preventFileDropNav);
+    return () => {
+      window.removeEventListener('dragover', preventFileDropNav);
+      window.removeEventListener('drop', preventFileDropNav);
+    };
+  }, []);
+
+  useEffect(() => {
     const unsub = window.xlaude?.onAppFlush?.(async () => {
       await Promise.allSettled(Array.from(flushHandlersRef.current).map((fn) => fn()));
       window.xlaude.flushDone();

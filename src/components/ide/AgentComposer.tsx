@@ -20,6 +20,7 @@ import { PermissionMode } from '../../types';
 import { PermissionDropdown } from './PermissionDropdown';
 import { SendStopButton } from '../common/SendStopButton';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
+import { formatElapsed } from '../../lib/formatElapsed';
 
 export interface IdeAttachment {
   id: string;
@@ -29,25 +30,6 @@ export interface IdeAttachment {
   dataUrl?: string;
   textContent?: string;
   mimeType?: string;
-}
-
-function extractDroppedFiles(dt: DataTransfer | null): File[] {
-  if (!dt) return [];
-  if (dt.files && dt.files.length > 0) {
-    return Array.from(dt.files);
-  }
-  if (dt.items && dt.items.length > 0) {
-    const out: File[] = [];
-    for (let i = 0; i < dt.items.length; i++) {
-      const item = dt.items[i];
-      if (item.kind === 'file') {
-        const file = item.getAsFile();
-        if (file) out.push(file);
-      }
-    }
-    return out;
-  }
-  return [];
 }
 
 export interface SlashCommandItem {
@@ -218,21 +200,9 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
   return (
     <div
       className="p-3 border-t border-divider bg-sidebar relative select-none"
-      onDragEnter={(e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
-      }}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const files = extractDroppedFiles(e.dataTransfer);
-        if (files.length > 0) {
-          onAttachFiles(files);
-        }
       }}
     >
       {/* Hidden File Inputs */}
@@ -649,7 +619,7 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
             {isRunning && (
               <span className="h-8 px-2.5 rounded-[8px] bg-accent/15 text-accent text-xs font-medium flex items-center gap-1.5 shrink-0">
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                <span>{elapsedSecs}s</span>
+                <span>{formatElapsed(elapsedSecs)}</span>
               </span>
             )}
 

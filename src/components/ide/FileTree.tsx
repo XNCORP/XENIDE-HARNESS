@@ -279,6 +279,14 @@ export const FileTree: React.FC<FileTreeProps> = ({
     return (
       <div key={node.path}>
         <div
+          draggable={!node.isDirectory}
+          onDragStart={(e) => {
+            if (!node.isDirectory) {
+              e.dataTransfer.setData('application/x-xenide-file', node.path);
+              e.dataTransfer.setData('text/plain', node.path);
+              e.dataTransfer.effectAllowed = 'copy';
+            }
+          }}
           onClick={() => {
             if (node.isDirectory) {
               toggleFolder(node);

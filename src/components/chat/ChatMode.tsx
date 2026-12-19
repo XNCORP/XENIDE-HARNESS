@@ -333,6 +333,8 @@ export const ChatMode: React.FC<ChatModeProps> = ({
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const [alertModal, setAlertModal] = useState<{ title: string; message: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const dragCounterRef = useRef(0);
 
   // C7: Auto-scroll
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -1689,6 +1691,10 @@ export const ChatMode: React.FC<ChatModeProps> = ({
           ref={inputRef}
           rows={2}
           value={input}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+          }}
           onChange={(e) => {
             const val = e.target.value;
             setInput(val);
@@ -1836,18 +1842,27 @@ export const ChatMode: React.FC<ChatModeProps> = ({
 
   return (
     <div
-      className="flex-1 flex overflow-hidden bg-main min-h-0"
+      className="flex-1 flex overflow-hidden bg-main min-h-0 relative"
       onDragEnter={(e) => {
         e.preventDefault();
+        dragCounterRef.current += 1;
+        setIsDraggingFile(true);
         e.dataTransfer.dropEffect = 'copy';
       }}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
       }}
+      onDragLeave={(e) => {
+        e.preventDefault();
+        dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+        if (dragCounterRef.current === 0) setIsDraggingFile(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        dragCounterRef.current = 0;
+        setIsDraggingFile(false);
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
           handleFileAttach(e.dataTransfer.files);
         } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
@@ -1863,6 +1878,11 @@ export const ChatMode: React.FC<ChatModeProps> = ({
         }
       }}
     >
+      {isDraggingFile && (
+        <div className="absolute inset-3 z-50 rounded-[12px] border-2 border-dashed border-accent bg-app/90 flex items-center justify-center pointer-events-none">
+          <span className="text-sm font-medium text-accent">Drop files to attach</span>
+        </div>
+      )}
       {/* Sidebar: Conversation history */}
       <aside
         style={{ width: isSidebarOpen ? `${sidebarWidth}px` : '0px' }}

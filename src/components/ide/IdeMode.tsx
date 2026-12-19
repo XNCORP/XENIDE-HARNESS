@@ -237,6 +237,8 @@ export const IdeMode: React.FC<IdeModeProps> = ({
     textContent?: string;
     mimeType?: string;
   }>>([]);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const dragCounterRef = useRef(0);
 
 function joinWorkspacePath(ws: string | null | undefined, p: string): string {
   if (!ws) return p;
@@ -1711,18 +1713,47 @@ function makeShortId(prefix: string): string {
             ) : null}
             {rightTab !== 'terminal' && (
               <div
-                className="flex-1 flex flex-col overflow-hidden"
+                className="flex-1 flex flex-col overflow-hidden relative"
                 onDragEnter={(e) => {
                   e.preventDefault();
+                  dragCounterRef.current += 1;
+                  setIsDraggingFile(true);
                   e.dataTransfer.dropEffect = 'copy';
                 }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   e.dataTransfer.dropEffect = 'copy';
                 }}
-                onDrop={(e) => {
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
+                  if (dragCounterRef.current === 0) setIsDraggingFile(false);
+                }}
+                onDrop={async (e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  dragCounterRef.current = 0;
+                  setIsDraggingFile(false);
+
+                  const xenideFile = e.dataTransfer.getData('application/x-xenide-file');
+                  if (xenideFile && window.xlaude?.readFile) {
+                    try {
+                      const content = await window.xlaude.readFile(xenideFile);
+                      const name = xenideFile.split(/[\\/]/).pop() || xenideFile;
+                      setAttachments((prev) => [
+                        ...prev,
+                        {
+                          id: makeShortId('att'),
+                          name,
+                          type: 'text',
+                          size: content.length,
+                          textContent: content,
+                        },
+                      ]);
+                    } catch { /* ignore unreadable */ }
+                    return;
+                  }
+
                   if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
                     handleFileAttach(e.dataTransfer.files);
                   } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
@@ -1738,6 +1769,11 @@ function makeShortId(prefix: string): string {
                   }
                 }}
               >
+                {isDraggingFile && (
+                  <div className="absolute inset-2 z-50 rounded-[12px] border-2 border-dashed border-accent bg-app/90 flex items-center justify-center pointer-events-none">
+                    <span className="text-sm font-medium text-accent">Drop files to attach</span>
+                  </div>
+                )}
                 {/* Todos Checklist Card (D11) */}
                 {todos.length > 0 && (
                   <div className="p-3 border-b border-divider bg-app">

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ContentPart } from '../../types';
 import { LazyMarkdownRenderer } from './LazyMarkdownRenderer';
+import { formatElapsed } from '../../lib/formatElapsed';
 import { extractUserMessageText } from './UserMessage';
 
 export interface AssistantMessageProps {
@@ -42,7 +43,7 @@ export const ThinkingBlock: React.FC<{
   const summaryLabel = isStreaming
     ? 'Thinking...'
     : elapsedSecs
-      ? `Thought for ${elapsedSecs}s`
+      ? `Thought for ${formatElapsed(elapsedSecs)}`
       : 'Thinking process';
 
   return (
