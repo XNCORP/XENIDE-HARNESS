@@ -830,8 +830,8 @@ function makeShortId(prefix: string): string {
       if (result.reason === 'done') {
         setFinalStatus(isPlan ? 'Plan generated.' : 'Task finished successfully.');
       } else if (result.reason === 'max_turns') {
-        const turnLimit = config?.maxTurns || 50;
-        setFinalStatus(`Stopped: Reached maximum turn limit (${turnLimit} turns).`);
+        const turnLabel = config?.maxTurns === 0 ? 'unlimited' : `${config?.maxTurns || 50} turns`;
+        setFinalStatus(`Stopped: Reached maximum turn limit (${turnLabel}).`);
       } else if (result.reason === 'aborted') {
         wasAborted = true;
         setFinalStatus('Task was aborted by user.');

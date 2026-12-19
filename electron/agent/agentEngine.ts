@@ -1937,10 +1937,9 @@ Rules:
     const contextLimit = this.config.contextLimit || 100000;
 
     const isUnlimitedTurns = this.config.maxTurns === 0;
-    const HARD_MAX_TURNS_CAP = 200;
     const MAX_WALL_CLOCK_MS = 30 * 60 * 1000;
     const taskStartTime = Date.now();
-    const maxTurns = isUnlimitedTurns ? HARD_MAX_TURNS_CAP : (this.config.maxTurns && this.config.maxTurns > 0 ? this.config.maxTurns : 50);
+    const maxTurns = isUnlimitedTurns ? Infinity : (this.config.maxTurns && this.config.maxTurns > 0 ? this.config.maxTurns : 50);
     let effectiveMaxTokens = (this.config.maxTokens && this.config.maxTokens > 0) ? this.config.maxTokens : 16384;
     let turn = 0;
     let finalAnswer = '';
@@ -1966,7 +1965,7 @@ Rules:
       if (this.abortController?.signal.aborted) {
         return buildResult('aborted');
       }
-      if (Date.now() - taskStartTime > MAX_WALL_CLOCK_MS) {
+      if (!isUnlimitedTurns && Date.now() - taskStartTime > MAX_WALL_CLOCK_MS) {
         finalAnswer = finalAnswer || 'Stopped: Reached 30-minute wall-clock execution limit.';
         return buildResult('error', finalAnswer);
       }
