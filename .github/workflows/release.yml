@@ -72,9 +72,8 @@ jobs:
         run: |
           $artifacts = @(
             "output\build\XENIDE SETUP.exe",
-            "output\build\XENIDE.exe",
-            "output\build\XENIDE-win-x64.zip"
-          )
+            "output\build\XENIDE.exe"
+          ) + @(Get-ChildItem -Path "output\build" -Filter "*.zip" | ForEach-Object { $_.FullName })
           $lines = foreach ($a in $artifacts) {
             if (Test-Path $a) {
               $h = (Get-FileHash -Path $a -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -91,7 +90,7 @@ jobs:
           path: |
             output/build/XENIDE SETUP.exe
             output/build/XENIDE.exe
-            output/build/XENIDE-win-x64.zip
+            output/build/*.zip
             SHA256SUMS.txt
 
   attest-and-draft:
@@ -119,7 +118,7 @@ jobs:
           subject-path: |
             dist-artifacts/output/build/XENIDE SETUP.exe
             dist-artifacts/output/build/XENIDE.exe
-            dist-artifacts/output/build/XENIDE-win-x64.zip
+            dist-artifacts/output/build/*.zip
 
       - name: Extract Release Notes from CHANGELOG.md
         shell: pwsh
@@ -144,5 +143,5 @@ jobs:
           files: |
             dist-artifacts/output/build/XENIDE SETUP.exe
             dist-artifacts/output/build/XENIDE.exe
-            dist-artifacts/output/build/XENIDE-win-x64.zip
+            dist-artifacts/output/build/*.zip
             dist-artifacts/SHA256SUMS.txt
