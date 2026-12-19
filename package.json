@@ -134,9 +134,13 @@
     "win": {
       "target": [
         "nsis",
-        "portable"
+        "portable",
+        "zip"
       ],
       "icon": "build/icon.ico"
+    },
+    "zip": {
+      "artifactName": "XENIDE-win-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
