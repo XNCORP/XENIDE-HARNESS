@@ -241,6 +241,28 @@ describe('Hardened Permission Policy & Security Regressions', () => {
       expect(res.action).toBe('ask');
       expect(res.reason).toContain("unquoted shell operator '&'");
     });
+
+    it('allows harmless FD redirection 2>&1 in auto-all without prompting, while still flagging pipes', () => {
+      const allowed = evaluateToolPolicy({
+        tool: 'run_command',
+        input: { command: 'cargo check 2>&1' },
+        mode: 'auto-all',
+        workspaceRoot: os.tmpdir(),
+        userDataPath: os.tmpdir(),
+      });
+      expect(allowed.action).toBe('allow');
+      expect(allowed.isCompound).toBe(false);
+
+      const piped = evaluateToolPolicy({
+        tool: 'run_command',
+        input: { command: 'cargo check 2>&1 | head' },
+        mode: 'auto-all',
+        workspaceRoot: os.tmpdir(),
+        userDataPath: os.tmpdir(),
+      });
+      expect(piped.action).toBe('ask');
+      expect(piped.isCompound).toBe(true);
+    });
   });
 
   describe('6. Remember Scoping', () => {

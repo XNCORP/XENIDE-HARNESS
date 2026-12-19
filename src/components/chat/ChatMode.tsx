@@ -1045,7 +1045,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
   };
 
   // C8: Attachment processing
-  const handleFileAttach = (files: FileList | null) => {
+  const handleFileAttach = (files: FileList | File[] | null) => {
     if (!files) return;
     const currentModel = selectedModel || config?.selectedModel || '';
     const visionAllowed = modelSupportsVision(currentModel, config?.supportsImages);
@@ -1827,13 +1827,40 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     );
   };
 
+  // Reset textarea height whenever input is cleared (e.g. after sending)
+  useEffect(() => {
+    if (!input && inputRef.current) {
+      inputRef.current.style.height = 'auto';
+    }
+  }, [input]);
+
   return (
     <div
       className="flex-1 flex overflow-hidden bg-main min-h-0"
-      onDragOver={(e) => e.preventDefault()}
+      onDragEnter={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      }}
       onDrop={(e) => {
         e.preventDefault();
-        handleFileAttach(e.dataTransfer.files);
+        e.stopPropagation();
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleFileAttach(e.dataTransfer.files);
+        } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+          const dropped: File[] = [];
+          for (let i = 0; i < e.dataTransfer.items.length; i++) {
+            const item = e.dataTransfer.items[i];
+            if (item.kind === 'file') {
+              const f = item.getAsFile();
+              if (f) dropped.push(f);
+            }
+          }
+          if (dropped.length > 0) handleFileAttach(dropped);
+        }
       }}
     >
       {/* Sidebar: Conversation history */}

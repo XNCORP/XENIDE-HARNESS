@@ -414,6 +414,15 @@ export function analyzeCommandSafety(command: string): {
     }
 
     if (!inDoubleQuote) {
+      // Allow standalone harmless FD-to-FD redirections (e.g. 2>&1, 1>&2) without chaining or file writes
+      if (currentToken === '' && i + 4 <= trimmed.length) {
+        const slice4 = trimmed.slice(i, i + 4);
+        if ((slice4 === '2>&1' || slice4 === '1>&2') && (i + 4 === trimmed.length || /\s/.test(trimmed[i + 4]))) {
+          i += 3;
+          continue;
+        }
+      }
+
       // Unquoted cmd.exe / shell metacharacters
       // Single quotes (') do NOT protect against cmd.exe operators
       if (ch === '&' || ch === '|' || ch === ';' || ch === '>' || ch === '<' || ch === '^' || ch === '(' || ch === ')') {

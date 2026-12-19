@@ -27,7 +27,27 @@ export interface IdeAttachment {
   type: 'image' | 'text';
   size: number;
   dataUrl?: string;
+  textContent?: string;
   mimeType?: string;
+}
+
+function extractDroppedFiles(dt: DataTransfer | null): File[] {
+  if (!dt) return [];
+  if (dt.files && dt.files.length > 0) {
+    return Array.from(dt.files);
+  }
+  if (dt.items && dt.items.length > 0) {
+    const out: File[] = [];
+    for (let i = 0; i < dt.items.length; i++) {
+      const item = dt.items[i];
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (file) out.push(file);
+      }
+    }
+    return out;
+  }
+  return [];
 }
 
 export interface SlashCommandItem {
@@ -198,11 +218,20 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
   return (
     <div
       className="p-3 border-t border-divider bg-sidebar relative select-none"
-      onDragOver={(e) => e.preventDefault()}
+      onDragEnter={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      }}
       onDrop={(e) => {
         e.preventDefault();
-        if (e.dataTransfer.files) {
-          onAttachFiles(e.dataTransfer.files);
+        e.stopPropagation();
+        const files = extractDroppedFiles(e.dataTransfer);
+        if (files.length > 0) {
+          onAttachFiles(files);
         }
       }}
     >
@@ -385,6 +414,8 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
                     alt={att.name}
                     className="w-4 h-4 rounded object-cover border border-divider"
                   />
+                ) : att.type === 'text' ? (
+                  <FileIcon className="w-4 h-4 text-accent shrink-0" />
                 ) : (
                   <ImageIcon className="w-4 h-4 text-accent shrink-0" />
                 )}

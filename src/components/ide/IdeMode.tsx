@@ -234,6 +234,7 @@ export const IdeMode: React.FC<IdeModeProps> = ({
     type: 'image' | 'text';
     size: number;
     dataUrl?: string;
+    textContent?: string;
     mimeType?: string;
   }>>([]);
 
@@ -729,6 +730,25 @@ function makeShortId(prefix: string): string {
           ]);
         };
         reader.readAsDataURL(file);
+      } else {
+        if (file.size > 200 * 1024) {
+          setAlertModalMessage(`Text file ${file.name} exceeds 200KB limit.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          setAttachments((prev) => [
+            ...prev,
+            {
+              id: makeShortId('att'),
+              name: file.name,
+              type: 'text',
+              size: file.size,
+              textContent: reader.result as string,
+            },
+          ]);
+        };
+        reader.readAsText(file);
       }
     });
   };
@@ -758,20 +778,29 @@ function makeShortId(prefix: string): string {
       return updated.length > 2000 ? updated.slice(updated.length - 2000) : updated;
     });
 
-    const imagePayload = attachments.length > 0
-      ? attachments.map((a) => ({
+    const imageAttachments = attachments.filter((a) => a.type === 'image' && a.dataUrl);
+    const imagePayload = imageAttachments.length > 0
+      ? imageAttachments.map((a) => ({
         name: a.name,
         mimeType: a.mimeType || 'image/png',
         dataUrl: a.dataUrl || '',
       }))
       : undefined;
 
+    const textAttachments = attachments.filter((a) => a.type === 'text' && a.textContent);
+    const effectiveGoal = textAttachments.length > 0
+      ? [
+          currentGoal,
+          ...textAttachments.map((a) => `\n[Attached file: ${a.name}]\n\`\`\`\n${a.textContent}\n\`\`\``),
+        ].filter(Boolean).join('\n')
+      : currentGoal;
+
     setAttachments([]);
 
     let wasAborted = false;
     try {
       const result = await window.xlaude.runAgentTask({
-        goal: currentGoal,
+        goal: effectiveGoal,
         workspacePath,
         planMode: isPlan,
         images: imagePayload,
@@ -1058,6 +1087,13 @@ function makeShortId(prefix: string): string {
       (cmd) => cmd.label.toLowerCase().includes(q) || cmd.description.toLowerCase().includes(q)
     );
   }, [availableCommands, slashQuery]);
+
+  // Reset textarea height whenever input is cleared (e.g. after sending)
+  useEffect(() => {
+    if (!taskInput && textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
+  }, [taskInput]);
 
   // Textarea input and @file handling
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -1674,7 +1710,34 @@ function makeShortId(prefix: string): string {
               </div>
             ) : null}
             {rightTab !== 'terminal' && (
-              <div className="flex-1 flex flex-col overflow-hidden">
+              <div
+                className="flex-1 flex flex-col overflow-hidden"
+                onDragEnter={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'copy';
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'copy';
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handleFileAttach(e.dataTransfer.files);
+                  } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+                    const dropped: File[] = [];
+                    for (let i = 0; i < e.dataTransfer.items.length; i++) {
+                      const item = e.dataTransfer.items[i];
+                      if (item.kind === 'file') {
+                        const f = item.getAsFile();
+                        if (f) dropped.push(f);
+                      }
+                    }
+                    if (dropped.length > 0) handleFileAttach(dropped);
+                  }
+                }}
+              >
                 {/* Todos Checklist Card (D11) */}
                 {todos.length > 0 && (
                   <div className="p-3 border-b border-divider bg-app">
@@ -1719,7 +1782,7 @@ function makeShortId(prefix: string): string {
                       if (log.type === 'message') {
                         const afterTool = prevLog?.type === 'tool';
                         return (
-                          <div key={log.id} className={afterTool ? 'mt-[4px]' : undefined}>
+                          <div key={log.id} className={`shrink-0${afterTool ? ' mt-[4px]' : ''}`}>
                             <AssistantMessage
                               id={log.id}
                               content={log.content || ''}
@@ -1743,7 +1806,7 @@ function makeShortId(prefix: string): string {
 
                         return (
                           <ErrorBoundary key={log.id} isCard fallbackTitle={`Tool card error: ${log.tool.name}`}>
-                            <div className={`${afterTool ? '-mt-[4px] ' : ''}rounded-[8px] border border-divider bg-app text-[12px] overflow-hidden`}>
+                            <div className={`${afterTool ? '-mt-[4px] ' : ''}shrink-0 rounded-[8px] border border-divider bg-app text-[12px] overflow-hidden`}>
                               <div className="flex items-center justify-between px-3 py-2 bg-elevated/60 border-b border-divider">
                                 <div className="flex items-center gap-2">
                                   <span className="font-mono text-accent font-medium">{log.tool.name}</span>
@@ -1838,7 +1901,7 @@ function makeShortId(prefix: string): string {
                                 handleApproveAction(log.id, false, false);
                               }
                             }}
-                            className={`${afterTool ? '-mt-[4px] ' : ''}px-[14px] py-[12px] bg-elevated border border-accent/40 rounded-[12px] flex flex-col gap-[10px]`}
+                            className={`${afterTool ? '-mt-[4px] ' : ''}shrink-0 px-[14px] py-[12px] bg-elevated border border-accent/40 rounded-[12px] flex flex-col gap-[10px]`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2 text-accent font-semibold text-[12px]">
