@@ -1,6 +1,6 @@
 {
   "name": "xenide",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Standalone AI Assistant & Autonomous Coding Environment (XENIDE)",
   "author": "Md Rashedul Islam",
   "license": "Apache-2.0",
@@ -134,8 +134,7 @@
     "win": {
       "target": [
         "nsis",
-        "portable",
-        "zip"
+        "portable"
       ],
       "icon": "build/icon.ico"
     },

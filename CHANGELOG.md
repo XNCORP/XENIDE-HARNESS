@@ -4,6 +4,17 @@ All notable changes to XENIDE are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-19
+
+### Changed
+- Replaced Windows titlebar controls with macOS-style traffic-light icons (Green/Yellow/Red) and adjusted Settings icon size and spacing.
+
+### Fixed
+- Fixed collapsed/0-height tool cards in IDE log list caused by flexbox `overflow-hidden` shrinking without `shrink-0`.
+- Allowed harmless standalone FD redirections (`2>&1`, `1>&2`) in `Auto-All` mode without prompting for compound-command approval.
+- Reset composer textarea height to default after sending long pasted text in both IDE and Chat mode.
+- Enabled drag-and-drop for `.md` and text/code files in both IDE and Chat mode.
+
 ## [1.0.1] - 2026-12-18
 
 ### Changed
