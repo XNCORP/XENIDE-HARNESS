@@ -192,4 +192,20 @@ describe('H-07: Agent error preservation, cutOff handling, output budget, and lo
     expect(receivedRequests.length).toBe(2);
     expect(receivedRequests[1].body.messages.length).toBeLessThan(receivedRequests[0].body.messages.length);
   });
+
+  it('retries once on empty model response and returns error (never done) if still empty', async () => {
+    responseQueue.push((res) => {
+      sendSseText(res, '');
+    });
+    responseQueue.push((res) => {
+      sendSseText(res, '   ');
+    });
+
+    const engine = createEngine();
+    const result = await engine.runTask({ goal: 'Build something' });
+
+    expect(result.reason).toBe('error');
+    expect(result.error).toContain('empty response');
+    expect(receivedRequests.length).toBe(2);
+  });
 });

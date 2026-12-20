@@ -1944,6 +1944,7 @@ Rules:
     let turn = 0;
     let finalAnswer = '';
     let contextCompactedRetry = false;
+    let emptyResponseCount = 0;
     let lastFailKey = '';
     let consecutiveFailCount = 0;
 
@@ -2028,14 +2029,28 @@ Rules:
       finalAnswer = response.content;
 
       if (!response.toolCalls || response.toolCalls.length === 0) {
-        if (response.content) {
-          messages.push({
-            role: 'assistant',
-            content: response.content,
-          });
+        if (!response.content || !response.content.trim()) {
+          if (emptyResponseCount < 1) {
+            emptyResponseCount++;
+            messages.push({
+              role: 'user',
+              content: 'Your previous response was empty. Please proceed with the task using the available tools or explain any blocker.',
+            });
+            turn--;
+            continue;
+          }
+          const emptyErr = 'Model returned an empty response (no content and no tool calls).';
+          finalAnswer = finalAnswer || `Error: ${emptyErr}`;
+          return buildResult('error', emptyErr);
         }
+        emptyResponseCount = 0;
+        messages.push({
+          role: 'assistant',
+          content: response.content,
+        });
         return buildResult('done');
       }
+      emptyResponseCount = 0;
 
       // Record assistant message with structured tool_calls
       messages.push({
