@@ -1676,19 +1676,6 @@ function makeShortId(prefix: string): string {
                   <TerminalIcon className="w-3.5 h-3.5" /> Terminal
                 </button>
               </div>
-
-              {/* Status Pill & Timer */}
-              {rightTab === 'agent' && (
-                <div className="flex items-center gap-2">
-                  {isRunning ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/15 text-accent text-[11px] font-medium animate-pulse">
-                      <Clock className="w-3 h-3" /> {elapsedSecs}s
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-muted">Idle</span>
-                  )}
-                </div>
-              )}
             </div>
 
             {/* Right Pane Content */}
