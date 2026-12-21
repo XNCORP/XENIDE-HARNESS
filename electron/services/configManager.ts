@@ -4,12 +4,43 @@
 import { app, safeStorage } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import * as crypto from 'crypto';
-import { AppConfig, McpServerConfig } from '../types';
+import { AppConfig, McpServerConfig, ThemeId } from '../types';
 import { validateGlobPattern } from '../agent/permissionPolicy';
 import { ConfigSigner, getConfigSigner } from './configSigner';
 
 let hasWarnedSafeStorage = false;
+
+export function resolveDefaultProfileName(): string {
+  try {
+    const username = os.userInfo()?.username?.trim();
+    if (username) return username.slice(0, 50);
+  } catch {
+    // Fallback to hostname
+  }
+  try {
+    const hostname = os.hostname()?.trim();
+    if (hostname) return hostname.slice(0, 50);
+  } catch {
+    // Fallback to User
+  }
+  return 'User';
+}
+
+function normalizeProfileName(name: unknown): string {
+  if (typeof name === 'string') {
+    const trimmed = name.trim();
+    if (trimmed && trimmed !== 'Default') {
+      return trimmed.slice(0, 50);
+    }
+  }
+  return resolveDefaultProfileName();
+}
+
+const VALID_THEMES = new Set<ThemeId>([
+  'system', 'dark', 'light', 'midnight', 'forest', 'rose', 'violet', 'arctic',
+]);
 
 const DEFAULT_CONFIG: AppConfig = {
   baseUrl: 'https://openrouter.ai/api/v1',
@@ -23,6 +54,7 @@ const DEFAULT_CONFIG: AppConfig = {
   effortMode: 'medium',
   profileName: 'Default',
   modelTierFilter: 'all',
+  theme: 'system',
   maxTurns: 50,
   supportsImages: true,
   serifAssistantText: false,
@@ -33,7 +65,7 @@ const ALLOWED_KEYS = new Set([
   'baseUrl', 'selectedModel', 'availableModels', 'systemPrompt',
   'temperature', 'permissionMode', 'effortMode', 'maxTokens', 'contextLimit',
   'supportsImages', 'keepImagesInHistory', 'serifAssistantText', 'commandTimeout', 'maxTurns', 'apiKey', 'clearApiKey',
-  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'permissionRules', 'profileName', 'modelTierFilter', 'chatHistoryPath', 'ideHistoryPath',
+  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'permissionRules', 'profileName', 'modelTierFilter', 'theme', 'chatHistoryPath', 'ideHistoryPath',
 ]);
 
 interface StoredConfigFile extends Omit<AppConfig, 'hasApiKey' | 'apiKey'> {
@@ -384,6 +416,11 @@ export class ConfigManager {
           hasApiKey: Boolean(loadedKey),
         };
 
+        if (!VALID_THEMES.has(loadedConfig.theme as ThemeId)) {
+          loadedConfig.theme = 'system';
+        }
+        loadedConfig.profileName = normalizeProfileName(loadedConfig.profileName);
+
         // auto-all never persists across restart; default to 'ask' on launch
         if (loadedConfig.permissionMode === 'auto-all') {
           loadedConfig.permissionMode = 'ask';
@@ -434,7 +471,7 @@ export class ConfigManager {
     } catch (err) {
       console.error('Failed to load config, using default:', err);
     }
-    return { ...DEFAULT_CONFIG };
+    return { ...DEFAULT_CONFIG, profileName: resolveDefaultProfileName() };
   }
 
   public getPublic(): AppConfig {
@@ -460,6 +497,7 @@ export class ConfigManager {
 
     return {
       ...this.config,
+      defaultProfileName: resolveDefaultProfileName(),
       ...(this.config.mcpServers ? { mcpServers: publicMcpServers } : {}),
       apiKey: '',
       hasApiKey: Boolean(this.rawApiKey),
@@ -541,6 +579,9 @@ export class ConfigManager {
 
     // Apply whitelisted config fields (excluding apiKey and clearApiKey from storage)
     const { apiKey: _apiKey, clearApiKey: _clearApiKey, ...restStripped } = stripped;
+    if (restStripped.profileName !== undefined) {
+      restStripped.profileName = normalizeProfileName(restStripped.profileName);
+    }
 
     if (stripped.mcpServers !== undefined && typeof stripped.mcpServers === 'object') {
       const persistedMcpServers: Record<string, McpServerConfig> = {};
@@ -599,6 +640,7 @@ export class ConfigManager {
       ...(this.config.effortMode !== undefined ? { effortMode: this.config.effortMode } : {}),
       ...(this.config.profileName !== undefined ? { profileName: this.config.profileName } : {}),
       ...(this.config.modelTierFilter !== undefined ? { modelTierFilter: this.config.modelTierFilter } : {}),
+      ...(this.config.theme !== undefined ? { theme: this.config.theme } : {}),
       ...(this.config.provider !== undefined ? { provider: this.config.provider } : {}),
       ...(this.config.maxTokens !== undefined ? { maxTokens: this.config.maxTokens } : {}),
       ...(this.config.contextLimit !== undefined ? { contextLimit: this.config.contextLimit } : {}),

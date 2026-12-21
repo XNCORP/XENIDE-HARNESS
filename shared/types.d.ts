@@ -4,6 +4,7 @@
 export type PermissionMode = 'plan' | 'ask' | 'auto-edit' | 'auto-all';
 export type EffortMode = 'balanced' | 'medium' | 'high' | 'ultra';
 export type ModelTierFilter = 'all' | 'free' | 'paid';
+export type ThemeId = 'system' | 'dark' | 'light' | 'midnight' | 'forest' | 'rose' | 'violet' | 'arctic';
 
 export interface SkillItem {
   name: string;
@@ -77,7 +78,9 @@ export interface AppConfig {
   keepImagesInHistory?: boolean;
   serifAssistantText?: boolean;
   profileName?: string;
+  defaultProfileName?: string;
   modelTierFilter?: ModelTierFilter;
+  theme?: ThemeId;
   chatHistoryPath?: string;
   ideHistoryPath?: string;
   permissionRules?: any[];

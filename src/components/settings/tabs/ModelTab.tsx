@@ -136,17 +136,14 @@ export const ModelTab: React.FC<ModelTabProps> = ({
               aria-label="Selected model"
               mono
               value={selectedModel}
-              onChange={(e) => onSelectedModelChange(e.target.value)}
-            >
-              {!filteredModels.includes(selectedModel) && selectedModel && (
-                <option value={selectedModel}>{selectedModel}</option>
-              )}
-              {filteredModels.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </Select>
+              onChange={onSelectedModelChange}
+              options={[
+                ...(!filteredModels.includes(selectedModel) && selectedModel
+                  ? [{ value: selectedModel, label: selectedModel }]
+                  : []),
+                ...filteredModels.map((m) => ({ value: m, label: m })),
+              ]}
+            />
           ) : (
             <TextInput
               type="text"

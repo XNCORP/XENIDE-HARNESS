@@ -328,7 +328,7 @@ function CodeBlock({
   };
 
   return (
-    <div className="md-code-block rounded-[8px] border border-divider bg-[#161616] overflow-hidden shadow-sm font-sans">
+    <div className="md-code-block rounded-[8px] border border-divider bg-[var(--bg-code)] overflow-hidden shadow-sm font-sans">
       <div className="flex items-center justify-between px-3 py-1.5 bg-sidebar border-b border-divider text-[11px]">
         <span className="font-mono text-muted lowercase">{language || 'text'}</span>
         <button

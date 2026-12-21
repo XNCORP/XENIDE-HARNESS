@@ -1,7 +1,7 @@
 # Settings Modal Design & Implementation Specification
 
 ## 1. Deviations from Reference Images (Approved / Required)
-1. **Fixed Modal Size**: Reference `.jpeg` images vary per tab (`665x663` to `937x686` CSS px). Per spec, all tabs share a fixed container size: `width: min(920px, 94vw)`, `height: min(760px, 90vh)` (`max-w-[920px] w-[94vw] h-[min(760px,90vh)]`). Header, tab row, and footer remain fixed; the body scrolls vertically with `.xenide-settings-scrollbar`.
+1. **Fixed Modal Size**: Reference `.jpeg` images vary per tab (`665x663` to `937x686` CSS px). Per spec, all tabs share a fixed container size: `width: min(780px, 92vw)`, `height: min(620px, 86vh)` (`w-[min(780px,92vw)] h-[min(620px,86vh)]`). Header, tab row, and footer remain fixed; the body scrolls vertically with `.xenide-settings-scrollbar`.
 2. **App Token Palette**: Reference images use cool blue-gray (`#16161A`, `#1C1C21`, `#0B0B0D`, `#27272A`, `#94A3B8`) and pure orange (`#EA580C`). Implementation uses ONLY app tokens (`--bg-sidebar`, `--bg-main`, `--bg-app`, `--border-strong`, `--divider`, `--text-primary`, `--text-secondary`, `--text-muted`, `--accent`, `--accent-soft`, `--success`, `--danger`, `--bg-overlay`, `--shadow-modal`).
 3. **Selected State Rule**: Chips, segmented items, and autonomy cards use `border-accent bg-accent-soft text-accent`. Solid `bg-accent` fill is reserved exclusively for primary action buttons (`Save & Apply`) and active toggle switches.
 4. **No Fake UI for Missing Features**: The 7 `MISSING` Storage items (no backend IPC/config) are omitted rather than mocked with dummy numbers or no-op buttons.
@@ -22,12 +22,12 @@
 ---
 
 ## 3. Shell & Shared Primitives Spec
-- **ModalShell**: `w-[min(920px,94vw)] h-[min(760px,90vh)] rounded-[16px] bg-sidebar border border-border-strong shadow-modal flex flex-col overflow-hidden`
+- **ModalShell**: `w-[min(780px,92vw)] h-[min(620px,86vh)] rounded-[16px] bg-sidebar border border-border-strong shadow-modal flex flex-col overflow-hidden`
 - **Backdrop**: `bg-overlay backdrop-blur-[2px]`
-- **Header**: `px-6 pt-6 pb-3`, Title `"Settings"` `20px/600 text-primary`, Subtitle `"Preferences, API credentials & runtime controls"` `14px/400 text-secondary`, Close `X` (`20px` icon, `32px` hit target, `aria-label="Close settings"`).
-- **TabList**: `px-6 border-b border-divider flex items-center gap-1`, `role="tablist"`. Each `Tab` (`role="tab"`, `aria-selected`, `aria-controls`): `px-[14px] py-[12px] text-[14px] font-medium`, active `text-primary` + `2px` bottom `bg-accent` bar flush with divider; inactive `text-secondary hover:text-primary`. Keyboard: `ArrowLeft`, `ArrowRight`, `Home`, `End`.
-- **Body**: `p-6 flex-1 overflow-y-auto xenide-settings-scrollbar space-y-6`.
-- **Footer**: `h-[72px] px-6 border-t border-divider flex items-center justify-between`. Left: `Reset to defaults` (`36px` high, `rounded-[8px]`, secondary style). Right: `Cancel` + `Save & Apply` (`36px` high, `rounded-[8px]`, `gap-3`).
+- **Header**: `px-5 pt-5 pb-2`, Title `"Settings"` `18px/600 text-primary`, Subtitle `"Preferences, API credentials & runtime controls"` `13px/400 text-secondary`, Close `X` (`20px` icon, `32px` hit target, `aria-label="Close settings"`).
+- **TabList**: `px-5 border-b border-divider flex items-center gap-1`, `role="tablist"`. Each `Tab` (`role="tab"`, `aria-selected`, `aria-controls`): `px-3 py-[10px] text-[14px] font-medium`, active `text-primary` + `2px` bottom `bg-accent` bar flush with divider; inactive `text-secondary hover:text-primary`. Keyboard: `ArrowLeft`, `ArrowRight`, `Home`, `End`.
+- **Body**: `p-5 flex-1 overflow-y-auto xenide-settings-scrollbar space-y-5`.
+- **Footer**: `h-[60px] px-5 border-t border-divider flex items-center justify-between`. Left: `Reset to defaults` (`36px` high, `rounded-[8px]`, secondary style). Right: `Cancel` + `Save & Apply` (`36px` high, `rounded-[8px]`, `gap-3`).
 
 ---
 

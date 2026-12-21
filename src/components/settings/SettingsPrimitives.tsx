@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Md Rashedul Islam
 
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { X, ChevronDown, Check } from 'lucide-react';
 
 export const ModalShell: React.FC<{
   children: React.ReactNode;
@@ -16,7 +17,7 @@ export const ModalShell: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
-      className={`relative z-10 xenide-settings-modal bg-sidebar border border-border-strong rounded-[16px] shadow-modal w-[min(920px,94vw)] h-[min(760px,90vh)] flex flex-col overflow-hidden text-primary ${className}`}
+      className={`relative z-10 xenide-settings-modal bg-sidebar border border-border-strong rounded-[16px] shadow-modal w-[min(780px,92vw)] h-[min(620px,86vh)] flex flex-col overflow-hidden text-primary ${className}`}
     >
       {children}
     </div>
@@ -33,12 +34,12 @@ export const Header: React.FC<{
   subtitle?: string;
   onClose: () => void;
 }> = ({ titleId, title, subtitle, onClose }) => (
-  <div className="flex items-start justify-between px-6 pt-6 pb-3 shrink-0">
+  <div className="flex items-start justify-between px-5 pt-5 pb-2 shrink-0">
     <div>
-      <h2 id={titleId} className="text-[20px] font-semibold text-primary tracking-[-0.015em] leading-[1.3]">
+      <h2 id={titleId} className="text-[18px] font-semibold text-primary tracking-[-0.015em] leading-[1.3]">
         {title}
       </h2>
-      {subtitle && <p className="text-[14px] text-secondary mt-1 leading-[1.4]">{subtitle}</p>}
+      {subtitle && <p className="text-[13px] text-secondary mt-1 leading-[1.4]">{subtitle}</p>}
     </div>
     <Button variant="icon" aria-label="Close settings" onClick={onClose}>
       <X className="w-5 h-5" />
@@ -81,7 +82,7 @@ export function TabList<T extends string>({
     <div
       role="tablist"
       aria-label="Settings sections"
-      className="flex items-center gap-1 px-6 border-b border-divider overflow-x-auto scrollbar-none shrink-0"
+      className="flex items-center gap-1 px-5 border-b border-divider overflow-x-auto scrollbar-none shrink-0"
     >
       {tabs.map((tab, idx) => {
         const active = activeTab === tab.id;
@@ -96,7 +97,7 @@ export function TabList<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onSelect(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative px-[14px] py-[12px] text-[14px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
+            className={`relative px-3 py-[10px] text-[14px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
               active ? 'text-primary' : 'text-secondary hover:text-primary'
             }`}
           >
@@ -204,21 +205,253 @@ export const TextInput: React.FC<TextInputProps> = ({
   </div>
 );
 
-export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement> & { mono?: boolean }> = ({
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export const Select: React.FC<{
+  value: string;
+  options: readonly SelectOption[];
+  onChange: (value: string) => void;
+  mono?: boolean;
+  className?: string;
+  placeholder?: string;
+  'aria-label'?: string;
+}> = ({
+  value,
+  options,
+  onChange,
   mono = false,
   className = '',
-  children,
-  ...props
-}) => (
-  <select
-    {...props}
-    className={`w-full h-[34px] px-3 rounded-[8px] bg-app border border-border-strong text-[14px] text-primary focus:outline-none focus:border-border-focus transition-colors cursor-pointer ${
-      mono ? 'font-mono text-[13px]' : ''
-    } ${className}`}
-  >
-    {children}
-  </select>
-);
+  placeholder = 'Select...',
+  'aria-label': ariaLabel,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number; flipUp: boolean }>({
+    top: 0,
+    left: 0,
+    width: 0,
+    flipUp: false,
+  });
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const typeBufferRef = useRef('');
+  const typeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const baseId = useId();
+  const listboxId = `${baseId}-listbox`;
+
+  const selectedIdx = options.findIndex((o) => o.value === value);
+  const selectedOption = selectedIdx >= 0 ? options[selectedIdx] : undefined;
+
+  const updatePosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const maxPanelH = 256; // max-h-64
+    const spaceBelow = window.innerHeight - rect.bottom - 8;
+    const spaceAbove = rect.top - 8;
+    const flipUp = spaceBelow < Math.min(maxPanelH, Math.max(120, options.length * 34 + 8)) && spaceAbove > spaceBelow;
+    setCoords({
+      top: flipUp ? rect.top - 4 : rect.bottom + 4,
+      left: rect.left,
+      width: rect.width,
+      flipUp,
+    });
+  }, [options.length]);
+
+  const openMenu = useCallback(
+    (initialIdx?: number) => {
+      if (options.length === 0) return;
+      updatePosition();
+      const idx = initialIdx !== undefined ? initialIdx : selectedIdx >= 0 ? selectedIdx : 0;
+      setActiveIndex(idx);
+      setOpen(true);
+    },
+    [options.length, selectedIdx, updatePosition]
+  );
+
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    setActiveIndex(-1);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      closeMenu();
+    };
+    const onScroll = (e: Event) => {
+      if (panelRef.current?.contains(e.target as Node)) return;
+      closeMenu();
+    };
+    const onResize = () => closeMenu();
+    window.addEventListener('mousedown', onPointerDown, true);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown, true);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open, closeMenu]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    const optEl = document.getElementById(`${baseId}-opt-${activeIndex}`);
+    optEl?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex, baseId]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'Escape') {
+      if (open) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.nativeEvent.stopPropagation();
+        e.nativeEvent.stopImmediatePropagation?.();
+        closeMenu();
+      }
+      return;
+    }
+
+    if (!open) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        openMenu();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        openMenu(selectedIdx >= 0 ? selectedIdx : Math.max(0, options.length - 1));
+      }
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      closeMenu();
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (options.length === 0 ? -1 : (prev + 1) % options.length));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (options.length === 0 ? -1 : (prev - 1 + options.length) % options.length));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(options.length > 0 ? 0 : -1);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(options.length > 0 ? options.length - 1 : -1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (activeIndex >= 0 && activeIndex < options.length) {
+        onChange(options[activeIndex].value);
+        closeMenu();
+      }
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (typeTimerRef.current) clearTimeout(typeTimerRef.current);
+      typeBufferRef.current += e.key.toLowerCase();
+      typeTimerRef.current = setTimeout(() => {
+        typeBufferRef.current = '';
+      }, 500);
+      const query = typeBufferRef.current;
+      const start = activeIndex >= 0 ? activeIndex : 0;
+      for (let offset = 0; offset < options.length; offset++) {
+        const idx = (start + offset) % options.length;
+        if (options[idx].label.toLowerCase().startsWith(query)) {
+          setActiveIndex(idx);
+          break;
+        }
+      }
+    }
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-activedescendant={open && activeIndex >= 0 ? `${baseId}-opt-${activeIndex}` : undefined}
+        aria-label={ariaLabel}
+        onClick={() => (open ? closeMenu() : openMenu())}
+        onKeyDown={handleKeyDown}
+        className={`w-full h-[34px] px-3 rounded-[8px] bg-app border border-border-strong text-[14px] text-primary flex items-center justify-between gap-2 focus:outline-none focus:border-border-focus transition-colors cursor-pointer ${
+          mono ? 'font-mono text-[13px]' : ''
+        } ${className}`}
+      >
+        <span className={`truncate text-left ${selectedOption ? 'text-primary' : 'text-muted'}`}>
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-secondary shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id={listboxId}
+            role="listbox"
+            aria-label={ariaLabel}
+            style={{
+              position: 'fixed',
+              left: `${coords.left}px`,
+              width: `${coords.width}px`,
+              ...(coords.flipUp
+                ? { bottom: `${window.innerHeight - coords.top}px` }
+                : { top: `${coords.top}px` }),
+            }}
+            className="z-[70] bg-elevated border border-border-strong rounded-[10px] shadow-md p-1 max-h-64 overflow-y-auto xenide-settings-scrollbar"
+          >
+            {options.map((opt, idx) => {
+              const isSelected = opt.value === value;
+              const isActive = idx === activeIndex;
+              return (
+                <div
+                  key={opt.value}
+                  id={`${baseId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseDown={(e) => {
+                    // Keep focus on trigger so modal focus trap stays intact
+                    e.preventDefault();
+                  }}
+                  onClick={() => {
+                    onChange(opt.value);
+                    closeMenu();
+                    triggerRef.current?.focus();
+                  }}
+                  className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[6px] text-[13px] cursor-pointer transition-colors ${
+                    mono ? 'font-mono' : ''
+                  } ${
+                    isSelected
+                      ? 'bg-accent-soft text-accent'
+                      : isActive
+                        ? 'bg-hover text-primary'
+                        : 'text-primary hover:bg-hover'
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-accent" />}
+                </div>
+              );
+            })}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+};
 
 export function Segmented<T extends string>({
   options,
@@ -381,7 +614,7 @@ export const Button: React.FC<
 > = ({ variant = 'secondary', className = '', children, ...props }) => {
   const styles: Record<ButtonVariant, string> = {
     primary:
-      'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-app text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+      'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[var(--on-accent)] text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     secondary:
       'h-[36px] px-3.5 rounded-[8px] bg-app border border-border-strong text-[14px] font-medium text-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     ghost:
@@ -504,4 +737,4 @@ export const xsInputClass =
 export const xsOutlineBtnClass =
   'h-[36px] px-3.5 rounded-[8px] bg-app border border-border-strong text-[14px] font-medium text-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
 export const xsPrimaryBtnClass =
-  'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-app text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
+  'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[var(--on-accent)] text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';

@@ -5,7 +5,7 @@ import React from 'react';
 import { Settings } from 'lucide-react';
 import { AppConfig } from '../../types';
 import { WindowControls } from './WindowControls';
-import { XENIDE_LOGO_DATA_URL } from './logoBase64';
+import { useThemedLogo } from '../../lib/useThemedLogo';
 
 interface HeaderProps {
   mode: 'chat' | 'ide';
@@ -21,12 +21,14 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
 }) => {
+  const logoUrl = useThemedLogo();
+
   return (
     <header className="h-10 bg-app border-b border-divider flex items-center justify-between pl-4 pr-0 select-none app-drag shrink-0 z-30 flex-nowrap min-w-0 overflow-hidden">
       {/* Left: Logo & "XENIDE" */}
       <div className="flex items-center gap-2 no-drag shrink-0 whitespace-nowrap brand-lockup">
         <img
-          src={XENIDE_LOGO_DATA_URL}
+          src={logoUrl}
           alt="XENIDE"
           className="w-6 h-6 block shrink-0 flex-shrink-0 rounded-[5px] object-contain shadow-xs select-none"
         />

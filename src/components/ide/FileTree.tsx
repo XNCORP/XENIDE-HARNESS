@@ -436,7 +436,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
 
       {/* Action Dialog Modal */}
       {modalAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-4">
           <div className="bg-elevated border border-divider rounded-[16px] w-full max-w-sm p-5 shadow-md">
             <h3 className="text-[14px] font-semibold text-primary mb-3">
               {modalAction.type === 'new_file' && 'Create New File'}
@@ -487,7 +487,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
       )}
 
       {errorMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-4">
           <div className="bg-elevated border border-danger/30 rounded-[16px] p-5 max-w-sm w-full shadow-md">
             <h3 className="text-[14px] font-semibold text-danger mb-2">Action Failed</h3>
             <p className="text-[13px] text-primary mb-4 leading-relaxed">{errorMessage}</p>

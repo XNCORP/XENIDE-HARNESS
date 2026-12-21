@@ -19,9 +19,10 @@ import {
   SkillItem,
   StoragePathsInfo,
   IdeProjectSummary,
+  ThemeId,
 } from '../../types';
 import { Checkbox } from '../common/Checkbox';
-import { XENIDE_LOGO_DATA_URL } from '../layout/logoBase64';
+import { useThemedLogo } from '../../lib/useThemedLogo';
 import { copyTextToClipboard } from '../../lib/clipboard';
 import {
   ModalShell,
@@ -38,6 +39,7 @@ import { AgentTab } from './tabs/AgentTab';
 import { SkillsTab } from './tabs/SkillsTab';
 import { McpTab } from './tabs/McpTab';
 import { StorageTab } from './tabs/StorageTab';
+import { AppearanceTab } from './tabs/AppearanceTab';
 import { AboutTab } from './tabs/AboutTab';
 
 interface SettingsModalProps {
@@ -45,6 +47,7 @@ interface SettingsModalProps {
   onClose: () => void;
   config: AppConfig | null;
   onSave: (config: Partial<AppConfig> & { clearApiKey?: boolean }) => Promise<void>;
+  onPreviewTheme?: (theme: ThemeId | null) => void;
   workspacePath?: string | null;
 }
 
@@ -53,9 +56,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   config,
   onSave,
+  onPreviewTheme,
   workspacePath,
 }) => {
-  const [activeTab, setActiveTab] = useState<'provider' | 'model' | 'agent' | 'skills' | 'mcp' | 'storage' | 'about'>('provider');
+  const [activeTab, setActiveTab] = useState<'provider' | 'model' | 'agent' | 'skills' | 'mcp' | 'storage' | 'appearance' | 'about'>('provider');
+  const logoUrl = useThemedLogo();
 
   // History & Storage state
   const [storagePaths, setStoragePaths] = useState<StoragePathsInfo | null>(null);
@@ -104,6 +109,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [contextLimit, setContextLimit] = useState<number>(100000);
   const [commandTimeout, setCommandTimeout] = useState<number>(120);
   const [maxTurns, setMaxTurns] = useState<number>(25);
+  const [theme, setTheme] = useState<ThemeId>('system');
   const [showAutoAllConfirm, setShowAutoAllConfirm] = useState(false);
 
   // MCP Servers
@@ -180,6 +186,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setContextLimit(config.contextLimit ?? 100000);
       setCommandTimeout(config.commandTimeout ?? 120);
       setMaxTurns(config.maxTurns ?? 25);
+      setTheme(config.theme ?? 'system');
       setMcpServers(config.mcpServers || {});
       setTestStatus(null);
       setTestLatency(null);
@@ -202,6 +209,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         contextLimit: config.contextLimit ?? 100000,
         commandTimeout: config.commandTimeout ?? 120,
         maxTurns: config.maxTurns ?? 25,
+        theme: config.theme ?? 'system',
         mcpServers: config.mcpServers || {},
       });
     }
@@ -350,6 +358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     contextLimit,
     commandTimeout,
     maxTurns,
+    theme,
     mcpServers,
   });
 
@@ -358,8 +367,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setConfirmUnsavedModal(true);
       return;
     }
+    onPreviewTheme?.(null);
     onClose();
-  }, [currentSnapshot, onClose]);
+  }, [currentSnapshot, onClose, onPreviewTheme]);
 
   // C10: Esc closes top-most open dialog first + Tab focus trap
   useEffect(() => {
@@ -548,8 +558,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         chatMcpEnabled,
         provider,
         mcpServers,
-        profileName: profileName.trim() || 'User',
+        profileName: profileName.trim() || config?.defaultProfileName || '',
         modelTierFilter,
+        theme,
       };
       if (maxTokens !== '' && !isNaN(Number(maxTokens))) {
         payload.maxTokens = Number(maxTokens);
@@ -575,6 +586,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: 'skills', label: 'Skills' },
     { id: 'mcp', label: 'MCP' },
     { id: 'storage', label: 'Storage' },
+    { id: 'appearance', label: 'Appearance' },
     { id: 'about', label: 'About' },
   ] as const;
 
@@ -599,7 +611,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         role="tabpanel"
         id={`settings-panel-${activeTab}`}
         aria-labelledby={`settings-tab-${activeTab}`}
-        className="flex-1 overflow-y-auto xenide-settings-scrollbar p-6 space-y-6 text-[13px]"
+        className="flex-1 overflow-y-auto xenide-settings-scrollbar p-5 space-y-5 text-[13px]"
       >
         {fetchError && activeTab !== 'provider' && (
           <InfoBox tone="danger" icon={<AlertCircle className="w-4 h-4" />}>
@@ -732,11 +744,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           )}
 
+          {activeTab === 'appearance' && (
+            <AppearanceTab
+              theme={theme}
+              onThemeChange={(nextTheme) => {
+                setTheme(nextTheme);
+                onPreviewTheme?.(nextTheme);
+              }}
+            />
+          )}
+
           {activeTab === 'about' && (
             <AboutTab
               logoNode={
                 <img
-                  src={XENIDE_LOGO_DATA_URL}
+                  src={logoUrl}
                   alt="XENIDE"
                   className="w-12 h-12 block shrink-0 flex-shrink-0 rounded-lg object-contain"
                 />
@@ -746,7 +768,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="h-[72px] flex items-center justify-between px-6 border-t border-divider bg-sidebar shrink-0">
+      <div className="h-[60px] flex items-center justify-between px-5 border-t border-divider bg-sidebar shrink-0">
         <Button variant="secondary" onClick={() => setConfirmResetModal(true)}>
           Reset to defaults
         </Button>
@@ -780,6 +802,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 variant="danger"
                 onClick={() => {
                   setConfirmUnsavedModal(false);
+                  onPreviewTheme?.(null);
                   onClose();
                 }}
               >
@@ -820,6 +843,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   setTemperature(0.7);
                   setPermissionMode('ask');
                   setMaxTurns(50);
+                  setProfileName(config?.defaultProfileName || '');
+                  setTheme('system');
+                  onPreviewTheme?.('system');
                   setConfirmResetModal(false);
                 }}
                 className="h-9 px-3.5 rounded-md text-[13px] font-semibold bg-danger hover:bg-danger-hover text-app cursor-pointer"

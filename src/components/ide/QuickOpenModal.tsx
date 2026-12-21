@@ -170,7 +170,7 @@ export const QuickOpenModal: React.FC<QuickOpenModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/55 backdrop-blur-[4px] p-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-overlay backdrop-blur-[4px] p-4">
       <div className="bg-elevated border border-divider rounded-[12px] w-full max-w-[560px] shadow-md overflow-hidden flex flex-col">
         {/* Input */}
         <div className="flex items-center gap-3 px-4 h-11 border-b border-divider">

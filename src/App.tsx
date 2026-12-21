@@ -5,7 +5,8 @@ import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 
 import { Header } from './components/layout/Header';
 import { ChatMode } from './components/chat/ChatMode';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { AppConfig, EffortMode, WorkspaceValidationStatus } from './types';
+import { AppConfig, EffortMode, ThemeId, WorkspaceValidationStatus } from './types';
+import { useTheme } from './lib/theme';
 
 // Code-split heavy components with React.lazy and Suspense for faster initial load
 const IdeMode = lazy(() => import('./components/ide/IdeMode').then((m) => ({ default: m.IdeMode })));
@@ -35,6 +36,8 @@ export const App: React.FC = () => {
   const [configWarnings, setConfigWarnings] = useState<string[]>([]);
   const [warningsExpanded, setWarningsExpanded] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
+  useTheme(previewTheme ?? config?.theme);
   const [workspacePath, setWorkspacePath] = useState<string | null>(() => {
     if (typeof window !== 'undefined' && typeof window.xlaude?.getActiveWorkspace === 'function') {
       return null;
@@ -324,9 +327,16 @@ export const App: React.FC = () => {
           <Suspense fallback={null}>
             <SettingsModal
               isOpen={isSettingsOpen}
-              onClose={handleCloseSettings}
+              onClose={() => {
+                setPreviewTheme(null);
+                handleCloseSettings();
+              }}
               config={config}
-              onSave={async (c) => { await handleSaveConfig(c); }}
+              onSave={async (c) => {
+                await handleSaveConfig(c);
+                setPreviewTheme(null);
+              }}
+              onPreviewTheme={setPreviewTheme}
               workspacePath={workspacePath}
             />
           </Suspense>

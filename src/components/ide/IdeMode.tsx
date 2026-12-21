@@ -227,6 +227,20 @@ export const IdeMode: React.FC<IdeModeProps> = ({
   const [isQueuePaused, setIsQueuePaused] = useState(false);
   taskQueueRef.current = taskQueue;
 
+  const [monacoTheme, setMonacoTheme] = useState<'vs' | 'vs-dark'>(() =>
+    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme-base') === 'light'
+      ? 'vs'
+      : 'vs-dark'
+  );
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      setMonacoTheme(document.documentElement.getAttribute('data-theme-base') === 'light' ? 'vs' : 'vs-dark');
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-base'] });
+    return () => obs.disconnect();
+  }, []);
+
   // Image & File Attachments in IDE
   const [attachments, setAttachments] = useState<Array<{
     id: string;
@@ -1400,7 +1414,7 @@ function makeShortId(prefix: string): string {
           <div className="flex items-center gap-3">
             <button
               onClick={onSelectWorkspace}
-              className="h-9 px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[#121212] text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+              className="h-9 px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[var(--on-accent)] text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
             >
               <FolderOpen className="w-4 h-4" />
               <span>Open Project Folder</span>
@@ -1591,7 +1605,7 @@ function makeShortId(prefix: string): string {
                   path={activeTab.path}
                   language={getLanguageForFile(activeTab.path)}
                   value={activeTab.content}
-                  theme="vs-dark"
+                  theme={monacoTheme}
                   onChange={(val) => {
                     const editingPath = activeTab.path;
                     const newContent = val ?? '';
@@ -1873,7 +1887,7 @@ function makeShortId(prefix: string): string {
                               </div>
 
                               {log.tool.output && (
-                                <div className="px-3 py-[10px] font-mono text-[12px] leading-[1.5] max-h-[240px] bg-black/40 overflow-auto text-primary tool-output select-text">
+                                <div className="px-3 py-[10px] font-mono text-[12px] leading-[1.5] max-h-[240px] bg-[var(--bg-code)] overflow-auto text-primary tool-output select-text">
                                   <pre className="whitespace-pre-wrap select-text">
                                     {isLongOutput && !isExpanded
                                       ? outputLines.slice(0, 12).join('\n') + `\n... [${outputLines.length - 12} more lines]`
@@ -2220,7 +2234,7 @@ function makeShortId(prefix: string): string {
 
       {/* Close Dirty Tab Modal */}
       {closePromptTab && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-4">
           <div className="bg-elevated border border-divider rounded-[16px] w-full max-w-sm p-5 shadow-md">
             <h3 className="text-[14px] font-semibold text-primary mb-2">Unsaved Changes</h3>
             <p className="text-[13px] text-muted mb-5 leading-relaxed">
@@ -2260,7 +2274,7 @@ function makeShortId(prefix: string): string {
 
       {/* Auto-All Warning Modal */}
       {showAutoAllConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-4">
           <div className="bg-elevated border border-divider rounded-[16px] w-full max-w-md p-6 shadow-md">
             <h3 className="text-[15px] font-semibold text-danger mb-2 flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-danger" />
@@ -2289,7 +2303,7 @@ function makeShortId(prefix: string): string {
 
       {/* Alert Modal */}
       {alertModalMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-4">
           <div className="bg-elevated border border-divider rounded-[16px] w-full max-w-sm p-5 shadow-md">
             <p className="text-[13px] text-primary mb-4 leading-relaxed">{alertModalMessage}</p>
             <div className="flex justify-end">

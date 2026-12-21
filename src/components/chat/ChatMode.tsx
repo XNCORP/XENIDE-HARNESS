@@ -2137,7 +2137,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
             {needsFirstRunSetup && (
               <div
                 data-testid="first-run-setup-panel"
-                className="w-full mt-5 p-4 rounded-[12px] bg-[#18181b] border border-white/[0.08] space-y-3 text-xs"
+                className="w-full mt-5 p-4 rounded-[12px] bg-sidebar border border-divider space-y-3 text-xs"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[12px] font-medium text-primary tracking-[-0.01em]">
@@ -2146,7 +2146,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                   <button
                     type="button"
                     onClick={() => setSetupDismissed(true)}
-                    className="px-2 py-1 -mr-1.5 rounded-[6px] text-[11px] font-medium text-muted hover:text-primary hover:bg-white/[0.05] transition-colors cursor-pointer"
+                    className="px-2 py-1 -mr-1.5 rounded-[6px] text-[11px] font-medium text-muted hover:text-primary hover:bg-hover transition-colors cursor-pointer"
                   >
                     Dismiss
                   </button>
@@ -2160,7 +2160,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                       aria-haspopup="listbox"
                       aria-expanded={setupMenuOpen}
                       onClick={() => setSetupMenuOpen((o) => !o)}
-                      className="w-full sm:w-[152px] h-9 px-3 rounded-[8px] bg-[#121214] border border-white/[0.1] hover:border-white/[0.18] focus:outline-none focus:border-accent/70 focus:ring-1 focus:ring-accent/30 text-[12.5px] font-medium text-primary flex items-center justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      className="w-full sm:w-[152px] h-9 px-3 rounded-[8px] bg-app border border-border-strong hover:border-border-focus focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-accent/30 text-[12.5px] font-medium text-primary flex items-center justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>
                         {setupProvider === 'openrouter'
@@ -2182,7 +2182,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                         role="listbox"
                         aria-label="Provider options"
                         data-testid="setup-provider-menu"
-                        className="absolute left-0 top-full mt-1.5 w-full min-w-[172px] p-1 rounded-[10px] bg-[#1b1b1f] border border-white/[0.1] shadow-[0_8px_24px_rgba(0,0,0,0.45)] z-50 flex flex-col gap-0.5"
+                        className="absolute left-0 top-full mt-1.5 w-full min-w-[172px] p-1 rounded-[10px] bg-elevated border border-border-strong shadow-md z-50 flex flex-col gap-0.5"
                       >
                         {(
                           [
@@ -2205,8 +2205,8 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                               }}
                               className={`w-full px-2.5 py-1.5 rounded-[6px] text-left text-[12.5px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'bg-white/[0.08] text-primary font-medium'
-                                  : 'text-secondary hover:bg-white/[0.05] hover:text-primary'
+                                  ? 'bg-active text-primary font-medium'
+                                  : 'text-secondary hover:bg-hover hover:text-primary'
                               }`}
                             >
                               <span>{opt.label}</span>
@@ -2225,13 +2225,13 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                         value={setupApiKey}
                         onChange={(e) => setSetupApiKey(e.target.value)}
                         placeholder="Paste API key..."
-                        className="w-full h-9 pl-3 pr-9 rounded-[8px] bg-[#121214] border border-white/[0.1] hover:border-white/[0.16] focus:outline-none focus:border-accent/70 focus:ring-1 focus:ring-accent/30 text-[12.5px] text-primary placeholder:text-[#787880] leading-normal transition-colors"
+                        className="w-full h-9 pl-3 pr-9 rounded-[8px] bg-app border border-border-strong hover:border-border-focus focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-accent/30 text-[12.5px] text-primary placeholder:text-muted leading-normal transition-colors"
                       />
                       <button
                         type="button"
                         aria-label={showSetupKey ? 'Hide API key' : 'Show API key'}
                         onClick={() => setShowSetupKey((v) => !v)}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-[5px] flex items-center justify-center text-muted hover:text-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-[5px] flex items-center justify-center text-muted hover:text-primary hover:bg-hover transition-colors cursor-pointer"
                       >
                         {showSetupKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
@@ -2241,7 +2241,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                     type="button"
                     disabled={setupBusy}
                     onClick={() => void handleFirstRunSetup()}
-                    className="h-9 px-4 rounded-[8px] bg-accent hover:bg-accent-hover active:scale-[0.98] text-[#121212] font-semibold text-[12.5px] tracking-[-0.01em] transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer shrink-0 whitespace-nowrap"
+                    className="h-9 px-4 rounded-[8px] bg-accent hover:bg-accent-hover active:scale-[0.98] text-[var(--on-accent)] font-semibold text-[12.5px] tracking-[-0.01em] transition-all disabled:opacity-50 disabled:pointer-events-none cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     {setupBusy ? 'Testing...' : 'Test & Save'}
                   </button>
@@ -2340,7 +2340,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
 
         {/* Confirmation modal for message drop >2 */}
         {confirmDropCount !== null && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
             <div className="bg-sidebar border border-amber-500/50 rounded-xl p-5 max-w-sm w-full shadow-2xl">
               <h4 className="text-sm font-semibold text-amber-300 mb-2">Truncate Conversation?</h4>
               <p className="text-xs text-primary mb-4 leading-relaxed">
@@ -2374,7 +2374,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
 
         {/* In-app Alert Modal */}
         {alertModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
             <div className="bg-sidebar border border-amber-500/50 rounded-xl p-5 max-w-sm w-full shadow-2xl">
               <h4 className="text-sm font-semibold text-amber-300 mb-2">{alertModal.title}</h4>
               <p className="text-xs text-primary mb-4 leading-relaxed">{alertModal.message}</p>
@@ -2393,7 +2393,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
         {/* Click-to-zoom modal for image attachments */}
         {zoomedImage && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-4"
             onClick={() => setZoomedImage(null)}
           >
             <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>

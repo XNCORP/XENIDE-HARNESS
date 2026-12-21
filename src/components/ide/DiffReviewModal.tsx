@@ -63,8 +63,23 @@ export const DiffReviewModal: React.FC<DiffReviewModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const [monacoTheme, setMonacoTheme] = useState<'vs' | 'vs-dark'>(() =>
+    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme-base') === 'light'
+      ? 'vs'
+      : 'vs-dark'
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const obs = new MutationObserver(() => {
+      setMonacoTheme(document.documentElement.getAttribute('data-theme-base') === 'light' ? 'vs' : 'vs-dark');
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-base'] });
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-[4px] p-6">
       <div className="bg-elevated border border-divider rounded-[12px] w-full max-w-6xl h-[85vh] flex flex-col shadow-md overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-divider bg-sidebar">
@@ -148,7 +163,7 @@ export const DiffReviewModal: React.FC<DiffReviewModalProps> = ({
                     original={activeDiff.before}
                     modified={activeDiff.after}
                     language={getLanguageForFile(activeDiff.path)}
-                    theme="vs-dark"
+                    theme={monacoTheme}
                     options={{
                       readOnly: true,
                       renderSideBySide: true,

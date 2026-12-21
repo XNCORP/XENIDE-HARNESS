@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Md Rashedul Islam
 
-import { app, BrowserWindow, ipcMain, dialog, shell, Menu, MenuItem, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, Menu, MenuItem, screen, nativeTheme } from 'electron';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
@@ -169,6 +169,21 @@ function createWindow() {
   const workAreas = screen.getAllDisplays().map((d) => d.workArea);
   const savedWinState = loadWindowState(winUserData, workAreas);
 
+  const THEME_BG: Record<string, string> = {
+    dark: '#121212',
+    light: '#f4f3f1',
+    midnight: '#0b1020',
+    forest: '#0e1512',
+    rose: '#161013',
+    violet: '#110f18',
+    arctic: '#eaf0f6',
+  };
+  const savedTheme = configManager?.getPublic()?.theme || 'system';
+  const resolvedBgKey = savedTheme === 'system'
+    ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
+    : savedTheme;
+  const initialBgColor = THEME_BG[resolvedBgKey] || '#121212';
+
   mainWindow = new BrowserWindow({
     title: 'XENIDE',
     width: savedWinState.width,
@@ -177,7 +192,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    backgroundColor: '#121212',
+    backgroundColor: initialBgColor,
     titleBarStyle: 'hidden',
     roundedCorners: false,
     icon: fs.existsSync(iconPath) ? iconPath : undefined,

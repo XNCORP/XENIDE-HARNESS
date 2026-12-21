@@ -23,6 +23,28 @@ export function buildTerminalCreatePayload(id: string, cols: number, rows: numbe
   return { id, cols, rows };
 }
 
+function readXtermThemeFromCss() {
+  if (typeof document === 'undefined') {
+    return {
+      background: '#101010',
+      foreground: '#ececec',
+      cursor: '#d97757',
+      selectionBackground: 'rgba(217, 119, 87, 0.3)',
+    };
+  }
+  const styles = getComputedStyle(document.documentElement);
+  const bg = styles.getPropertyValue('--bg-terminal').trim() || '#101010';
+  const fg = styles.getPropertyValue('--text-primary').trim() || '#ececec';
+  const accent = styles.getPropertyValue('--accent').trim() || '#d97757';
+  const accentSoft = styles.getPropertyValue('--accent-soft').trim() || 'rgba(217, 119, 87, 0.3)';
+  return {
+    background: bg,
+    foreground: fg,
+    cursor: accent,
+    selectionBackground: accentSoft,
+  };
+}
+
 export function buildTerminalWritePayload(id: string, data: string) {
   return { id, data };
 }
@@ -85,12 +107,17 @@ const TerminalTabInstance: React.FC<TerminalTabInstanceProps> = React.memo(
         scrollback: 2000,
         fontFamily: '"JetBrains Mono", Consolas, Monaco, monospace',
         fontSize: 13,
-        theme: {
-          background: '#101010',
-          foreground: '#ececec',
-          cursor: '#d97757',
-          selectionBackground: 'rgba(217, 119, 87, 0.3)',
-        },
+        theme: readXtermThemeFromCss(),
+      });
+
+      const themeObserver = new MutationObserver(() => {
+        if (mounted) {
+          term.options.theme = readXtermThemeFromCss();
+        }
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'data-theme-base'],
       });
 
       const fitAddon = new FitAddon();
@@ -235,6 +262,7 @@ const TerminalTabInstance: React.FC<TerminalTabInstanceProps> = React.memo(
         unsubExit?.();
         window.removeEventListener('resize', handleResize);
         resizeObserver?.disconnect();
+        themeObserver.disconnect();
         term.dispose();
         termRef.current = null;
       };
@@ -444,7 +472,7 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
       </div>
 
       {/* Persistent Per-Tab Terminal Containers */}
-      <div className="flex-1 overflow-hidden bg-[#101010] relative">
+      <div className="flex-1 overflow-hidden bg-[var(--bg-terminal)] relative">
         {tabs.map((tab) => (
           <TerminalTabInstance
             key={`${workspacePath}::${workspaceGeneration}::${tab.id}`}

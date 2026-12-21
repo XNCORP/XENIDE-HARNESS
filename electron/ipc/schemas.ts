@@ -43,6 +43,7 @@ export const ConfigSaveSchema = z.object({
   effortMode: z.enum(['balanced', 'medium', 'high', 'ultra']).optional(),
   profileName: z.string().max(50).optional(),
   modelTierFilter: z.enum(['all', 'free', 'paid']).optional(),
+  theme: z.enum(['system', 'dark', 'light', 'midnight', 'forest', 'rose', 'violet', 'arctic']).optional(),
   maxTokens: z.number().int().min(1).max(200000).optional(),
   contextLimit: z.number().int().min(1000).max(1000000).optional(),
   apiKey: z.string().optional(),

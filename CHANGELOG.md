@@ -4,6 +4,23 @@ All notable changes to XENIDE are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-21
+
+### Added
+- **Appearance & Themes**: Added `Appearance` settings tab with 8 themes (`System`, `Dark`, `Light`, `Midnight`, `Forest`, `Rose`, `Violet`, `Arctic`), live preview, OS `prefers-color-scheme` sync, themed Monaco/xterm/syntax-highlighting, and matching startup window background.
+- **Themed SVG Logo**: Replaced static header/About/favicon PNG with theme-reactive SVG tracing `icon-source.png`.
+- **OS Default Profile Name**: Automatically uses the OS username (falling back to hostname, then `User`) for new installs and migrates legacy `Default`.
+
+### Changed
+- Compacted Settings modal (`780×620`) and replaced native model `<select>` with a custom accessible portal listbox (`Select`).
+- Updated Skills empty-state icon to `Blocks` in theme accent color.
+- Formatted elapsed timer as `Xm Ys` / `Xh Ym Zs` and removed duplicate top-bar timer pill in IDE mode.
+
+### Fixed
+- Enabled drag-and-drop from OS and Explorer `FileTree` in both Chat and IDE modes.
+- Made `No limit (∞)` (`maxTurns = 0`) truly unlimited and fixed `(50 turns)` status label fallback.
+- Prevented empty model responses from silently reporting `Task finished successfully.` by retrying once and returning an error if still empty.
+
 ## [1.0.2] - 2026-12-19
 
 ### Changed

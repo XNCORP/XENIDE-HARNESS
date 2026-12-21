@@ -29,6 +29,6 @@ describe('Fix 14: Logo and Brand Text Alignment', () => {
     const settingsPath = path.resolve(__dirname, '../../src/components/settings/SettingsModal.tsx');
     const settingsContent = fs.readFileSync(settingsPath, 'utf8');
 
-    expect(settingsContent).toMatch(/<img[^>]*XENIDE_LOGO_DATA_URL[^>]*className="[^"]*block[^"]*shrink-0[^"]*"/);
+    expect(settingsContent).toMatch(/<img[^>]*logoUrl[^>]*className="[^"]*block[^"]*shrink-0[^"]*"/);
   });
 });

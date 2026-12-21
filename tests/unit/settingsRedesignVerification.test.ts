@@ -191,17 +191,17 @@ describe.skipIf(!hasBrowser && !process.env.CI)(
           };
         });
 
-        // Fixed size: min(920px, 94vw) x min(760px, 90vh) at 1168x876 -> 920 x 760
-        expect(metrics.modalW).toBeGreaterThanOrEqual(918);
-        expect(metrics.modalW).toBeLessThanOrEqual(922);
-        expect(metrics.modalH).toBeGreaterThanOrEqual(758);
-        expect(metrics.modalH).toBeLessThanOrEqual(762);
+        // Fixed size: min(780px, 92vw) x min(620px, 86vh) at 1168x876 -> 780 x 620
+        expect(metrics.modalW).toBeGreaterThanOrEqual(778);
+        expect(metrics.modalW).toBeLessThanOrEqual(782);
+        expect(metrics.modalH).toBeGreaterThanOrEqual(618);
+        expect(metrics.modalH).toBeLessThanOrEqual(622);
         expect(metrics.modalRadius).toBe(16);
-        expect(metrics.titleFontSize).toBe(20);
+        expect(metrics.titleFontSize).toBe(18);
         expect(metrics.titleFontWeight).toBe(600);
         expect(metrics.activeTabFontSize).toBe(14);
-        expect(metrics.footerH).toBeGreaterThanOrEqual(70);
-        expect(metrics.footerH).toBeLessThanOrEqual(74);
+        expect(metrics.footerH).toBeGreaterThanOrEqual(58);
+        expect(metrics.footerH).toBeLessThanOrEqual(62);
         expect(metrics.saveBtnH).toBe(36);
         expect(metrics.saveBtnRadius).toBe(8);
 
@@ -311,6 +311,37 @@ describe.skipIf(!hasBrowser && !process.env.CI)(
       await page.waitForTimeout(100);
       const saved = await page.evaluate(() => (window as any).__savedConfigs);
       expect(saved.some((s: any) => s.profileName === 'XENON-UPDATED')).toBe(true);
+    });
+
+    it('6g: custom model dropdown selection, keyboard navigation, and Escape closes only dropdown', async () => {
+      if ((await page.getByRole('dialog').count()) === 0) {
+        await page.click('button[title="Settings"]');
+        await page.waitForSelector('h2#settings-modal-title', { timeout: 5000 });
+      }
+      await page.getByRole('tab', { name: 'Model', exact: true }).click();
+      const trigger = page.getByRole('combobox', { name: 'Selected model' });
+      await trigger.focus();
+
+      // Open via Enter, navigate with ArrowDown/Home/End, select via Enter
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('[role="listbox"]', { timeout: 2000 });
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      expect((await trigger.textContent())?.trim()).toBe('anthropic/claude-sonnet-4');
+
+      // Reopen, type-ahead jump, then Escape closes ONLY dropdown (modal stays open)
+      await page.keyboard.press('ArrowDown');
+      await page.waitForSelector('[role="listbox"]', { timeout: 2000 });
+      await page.keyboard.type('n');
+      await page.keyboard.press('Escape');
+      expect(await page.locator('[role="listbox"]').count()).toBe(0);
+      expect(await page.getByRole('dialog').count()).toBe(1);
+
+      // Click selection still works
+      await trigger.click();
+      await page.waitForSelector('[role="listbox"]', { timeout: 2000 });
+      await page.getByRole('option', { name: 'nvidia/nemotron-3-super-v1:free' }).click();
+      expect((await trigger.textContent())?.trim()).toBe('nvidia/nemotron-3-super-v1:free');
     });
   }
 );

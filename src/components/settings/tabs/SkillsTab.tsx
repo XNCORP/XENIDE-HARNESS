@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Md Rashedul Islam
 
 import React from 'react';
-import { Code2, Download, Sparkles, RefreshCw, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
+import { Code2, Download, Blocks, RefreshCw, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
 import { SkillItem } from '../../../types';
 import {
   Button,
@@ -112,7 +112,7 @@ export const SkillsTab: React.FC<SkillsTabProps> = ({
       {/* Skills List / Empty State */}
       {skills.length === 0 ? (
         <EmptyState
-          icon={<Sparkles className="w-6 h-6" />}
+          icon={<Blocks className="w-6 h-6" />}
           title="No skills installed yet"
           description="Skills allow XENIDE to adopt specialized domain instructions, guidelines, or custom workflows whenever you request or trigger them."
           action={
