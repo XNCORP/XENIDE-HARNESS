@@ -1840,6 +1840,18 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     }
   }, [input]);
 
+  const prevThreadIdRef = useRef<string | null>(null);
+  const seenMsgIdsRef = useRef<Set<string>>(new Set());
+  if (activeThreadId !== prevThreadIdRef.current) {
+    prevThreadIdRef.current = activeThreadId;
+    seenMsgIdsRef.current = new Set((activeThread?.messages || []).map((m) => m.id));
+  }
+  useEffect(() => {
+    for (const m of activeThread?.messages || []) {
+      seenMsgIdsRef.current.add(m.id);
+    }
+  }, [activeThread?.messages]);
+
   return (
     <div
       className="flex-1 flex overflow-hidden bg-main min-h-0 relative"
@@ -1886,7 +1898,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
       {/* Sidebar: Conversation history */}
       <aside
         style={{ width: isSidebarOpen ? `${sidebarWidth}px` : '0px' }}
-        className={`bg-sidebar border-r border-divider flex flex-col shrink-0 select-none overflow-hidden z-20 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 border-r-0 pointer-events-none'
+        className={`bg-sidebar border-r border-divider flex flex-col shrink-0 select-none overflow-hidden z-20 transition-[width,opacity] duration-[240ms] ease-[var(--ease-smooth)] ${isSidebarOpen ? 'opacity-100' : 'opacity-0 border-r-0 pointer-events-none'
           }`}
       >
         {/* Sidebar Header: Mode Switcher, New Chat & Search with 12px vertical gaps */}
@@ -2274,45 +2286,47 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                   const isSliced = activeThread.messages.length > 200 && !expandedAllMessages[activeThread.id];
                   const sliceStart = isSliced ? activeThread.messages.length - 100 : 0;
                   const visibleMessages = isSliced ? activeThread.messages.slice(sliceStart) : activeThread.messages;
-                  return visibleMessages.map((msg, index) => {
-                    const absoluteIndex = sliceStart + index;
+                  return visibleMessages.map((msg) => {
                     const isEditing = editingMsgId === msg.id;
+                    const isNewMsg = !seenMsgIdsRef.current.has(msg.id);
 
                     if (msg.role === 'user') {
                       return (
-                        <UserMessage
-                          key={msg.id}
-                          id={msg.id}
-                          content={msg.content}
-                          isEditing={isEditing}
-                          editingContent={isEditing ? editingMsgContent : ''}
-                          onEditChange={setEditingMsgContent}
-                          onEditCancel={handleEditCancel}
-                          onEditSave={stableHandleEditSave}
-                          onEditStart={stableHandleEditStart}
-                          onCopy={stableHandleCopy}
-                          isCopied={copiedId === msg.id}
-                          onZoomImage={setZoomedImage}
-                        />
+                        <div key={msg.id} className={isNewMsg ? 'xenide-enter-message' : undefined}>
+                          <UserMessage
+                            id={msg.id}
+                            content={msg.content}
+                            isEditing={isEditing}
+                            editingContent={isEditing ? editingMsgContent : ''}
+                            onEditChange={setEditingMsgContent}
+                            onEditCancel={handleEditCancel}
+                            onEditSave={stableHandleEditSave}
+                            onEditStart={stableHandleEditStart}
+                            onCopy={stableHandleCopy}
+                            isCopied={copiedId === msg.id}
+                            onZoomImage={setZoomedImage}
+                          />
+                        </div>
                       );
                     }
 
                     return (
-                      <AssistantMessage
-                        key={msg.id}
-                        id={msg.id}
-                        content={msg.content}
-                        reasoning={msg.reasoning}
-                        isStreaming={Boolean(msg.isStreaming)}
-                        isStopped={Boolean(msg.isStopped)}
-                        cutOff={Boolean(msg.cutOff)}
-                        error={msg.error}
-                        reasoningElapsed={reasoningElapsed.current[msg.id]}
-                        serif={Boolean(config?.serifAssistantText)}
-                        onRegenerate={stableHandleRegenerate}
-                        onCopy={stableHandleCopy}
-                        isCopied={copiedId === msg.id}
-                      />
+                      <div key={msg.id} className={isNewMsg ? 'xenide-enter-message' : undefined}>
+                        <AssistantMessage
+                          id={msg.id}
+                          content={msg.content}
+                          reasoning={msg.reasoning}
+                          isStreaming={Boolean(msg.isStreaming)}
+                          isStopped={Boolean(msg.isStopped)}
+                          cutOff={Boolean(msg.cutOff)}
+                          error={msg.error}
+                          reasoningElapsed={reasoningElapsed.current[msg.id]}
+                          serif={Boolean(config?.serifAssistantText)}
+                          onRegenerate={stableHandleRegenerate}
+                          onCopy={stableHandleCopy}
+                          isCopied={copiedId === msg.id}
+                        />
+                      </div>
                     );
                   });
                 })()}

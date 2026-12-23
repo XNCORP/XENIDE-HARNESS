@@ -334,6 +334,7 @@ describe.skipIf(!hasBrowser && !process.env.CI)(
       await page.waitForSelector('[role="listbox"]', { timeout: 2000 });
       await page.keyboard.type('n');
       await page.keyboard.press('Escape');
+      await page.waitForSelector('[role="listbox"]', { state: 'detached', timeout: 1000 });
       expect(await page.locator('[role="listbox"]').count()).toBe(0);
       expect(await page.getByRole('dialog').count()).toBe(1);
 

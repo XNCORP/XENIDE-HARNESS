@@ -263,7 +263,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-app text-primary font-sans antialiased overflow-hidden rounded-none">
+    <div className="h-screen w-screen flex flex-col bg-app text-primary font-sans antialiased overflow-hidden rounded-none xenide-theme-transition">
       <Header
         mode={mode}
         onModeChange={setMode}

@@ -982,9 +982,9 @@ input[type="range"].x-slider:active::-webkit-slider-thumb {
   }
 }
 
-/* Settings Modal Scoped Utilities (app tokens only) */
+/* Settings Modal & Micro-animation Utilities (app tokens only) */
 .xenide-settings-backdrop {
-  animation: xenide-backdrop-in 150ms var(--ease-smooth);
+  animation: xenide-backdrop-in var(--t-slow) var(--ease-smooth);
 }
 
 @keyframes xenide-backdrop-in {
@@ -998,16 +998,73 @@ input[type="range"].x-slider:active::-webkit-slider-thumb {
 
 .xenide-settings-modal {
   color: var(--text-primary);
-  animation: xenide-modal-in 150ms var(--ease-smooth);
+  animation: xenide-modal-in var(--t-slow) var(--ease-smooth);
 }
 
 @keyframes xenide-modal-in {
   from {
-    transform: translateY(4px) scale(0.995);
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
   }
   to {
+    opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+@keyframes xenide-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.xenide-enter-message {
+  animation: xenide-msg-in var(--t-mid) var(--ease-smooth);
+}
+
+@keyframes xenide-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xenide-enter-card {
+  animation: xenide-card-in var(--t-mid) var(--ease-smooth);
+}
+
+@keyframes xenide-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.xenide-pop {
+  animation: xenide-pop-in var(--t-fast) var(--ease-smooth);
+}
+
+.xenide-theme-transition {
+  transition:
+    background-color var(--t-mid) var(--ease-smooth),
+    color var(--t-fast) var(--ease-smooth),
+    border-color var(--t-mid) var(--ease-smooth);
 }
 
 .xenide-settings-modal input[type="range"].xs-slider {

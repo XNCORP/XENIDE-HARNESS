@@ -250,6 +250,12 @@ export const IdeMode: React.FC<IdeModeProps> = ({
   }>>([]);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const dragCounterRef = useRef(0);
+  const seenLogIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    for (const l of logs) {
+      seenLogIdsRef.current.add(l.id);
+    }
+  }, [logs]);
 
 function joinWorkspacePath(ws: string | null | undefined, p: string): string {
   if (!ws) return p;
@@ -375,6 +381,7 @@ function makeShortId(prefix: string): string {
             const normalizedLogs = Array.isArray(hist.logs)
               ? hist.logs.map((l: any) => (l?.type === 'approval' && l?.decision === 'pending' ? { ...l, decision: 'expired' as const } : l))
               : [];
+            seenLogIdsRef.current = new Set(normalizedLogs.map((l: any) => l.id));
             setLogs(normalizedLogs);
             setTodos(hist.todos || []);
             setFinalStatus(hist.finalStatus || null);
@@ -1815,8 +1822,9 @@ function makeShortId(prefix: string): string {
 
                       if (log.type === 'message') {
                         const afterTool = prevLog?.type === 'tool';
+                        const isNewLog = !seenLogIdsRef.current.has(log.id);
                         return (
-                          <div key={log.id} className={`shrink-0${afterTool ? ' mt-[4px]' : ''}`}>
+                          <div key={log.id} className={`shrink-0${afterTool ? ' mt-[4px]' : ''}${isNewLog ? ' xenide-enter-message' : ''}`}>
                             <AssistantMessage
                               id={log.id}
                               content={log.content || ''}
@@ -1837,10 +1845,11 @@ function makeShortId(prefix: string): string {
                         const toolCopyId = `tool-${log.id}`;
                         const isCopied = copiedId === toolCopyId;
                         const afterTool = prevLog?.type === 'tool';
+                        const isNewLog = !seenLogIdsRef.current.has(log.id);
 
                         return (
                           <ErrorBoundary key={log.id} isCard fallbackTitle={`Tool card error: ${log.tool.name}`}>
-                            <div className={`${afterTool ? '-mt-[4px] ' : ''}shrink-0 rounded-[8px] border border-divider bg-app text-[12px] overflow-hidden`}>
+                            <div className={`${afterTool ? '-mt-[4px] ' : ''}${isNewLog ? 'xenide-enter-card ' : ''}shrink-0 rounded-[8px] border border-divider bg-app text-[12px] overflow-hidden`}>
                               <div className="flex items-center justify-between px-3 py-2 bg-elevated/60 border-b border-divider">
                                 <div className="flex items-center gap-2">
                                   <span className="font-mono text-accent font-medium">{log.tool.name}</span>

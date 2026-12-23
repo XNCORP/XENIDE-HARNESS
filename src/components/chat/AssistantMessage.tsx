@@ -175,7 +175,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
               aria-label="Copy message"
             >
               {isCopied ? (
-                <Check className="w-3.5 h-3.5 text-success" />
+                <Check className="w-3.5 h-3.5 text-success xenide-pop" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}

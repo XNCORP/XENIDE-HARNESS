@@ -4,6 +4,7 @@
 import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronDown, Check } from 'lucide-react';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 
 export const ModalShell: React.FC<{
   children: React.ReactNode;
@@ -228,6 +229,7 @@ export const Select: React.FC<{
   'aria-label': ariaLabel,
 }) => {
   const [open, setOpen] = useState(false);
+  const { shouldRender: shouldRenderMenu, isVisible: isMenuVisible } = useAnimatedPresence(open, 180);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [coords, setCoords] = useState<{ top: number; left: number; width: number; flipUp: boolean }>({
     top: 0,
@@ -395,7 +397,7 @@ export const Select: React.FC<{
         />
       </button>
 
-      {open &&
+      {shouldRenderMenu &&
         createPortal(
           <div
             ref={panelRef}
@@ -410,7 +412,9 @@ export const Select: React.FC<{
                 ? { bottom: `${window.innerHeight - coords.top}px` }
                 : { top: `${coords.top}px` }),
             }}
-            className="z-[70] bg-elevated border border-border-strong rounded-[10px] shadow-md p-1 max-h-64 overflow-y-auto xenide-settings-scrollbar"
+            className={`z-[70] bg-elevated border border-border-strong rounded-[10px] shadow-md p-1 max-h-64 overflow-y-auto xenide-settings-scrollbar transition-[opacity,transform] duration-[180ms] ease-[var(--ease-smooth)] ${
+              isMenuVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-1 scale-[0.98]'
+            }`}
           >
             {options.map((opt, idx) => {
               const isSelected = opt.value === value;
@@ -614,17 +618,17 @@ export const Button: React.FC<
 > = ({ variant = 'secondary', className = '', children, ...props }) => {
   const styles: Record<ButtonVariant, string> = {
     primary:
-      'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[var(--on-accent)] text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+      'h-[36px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover active:scale-[0.98] text-[var(--on-accent)] text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-[background-color,transform] duration-[120ms] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     secondary:
-      'h-[36px] px-3.5 rounded-[8px] bg-app border border-border-strong text-[14px] font-medium text-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+      'h-[36px] px-3.5 rounded-[8px] bg-app border border-border-strong text-[14px] font-medium text-primary hover:bg-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-[background-color,transform] duration-[120ms] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     ghost:
-      'h-[36px] px-3 rounded-[8px] bg-transparent text-[14px] font-medium text-secondary hover:text-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+      'h-[36px] px-3 rounded-[8px] bg-transparent text-[14px] font-medium text-secondary hover:text-primary hover:bg-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-[background-color,color,transform] duration-[120ms] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     danger:
-      'h-[36px] px-4 rounded-[8px] bg-danger hover:bg-danger-hover text-app text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+      'h-[36px] px-4 rounded-[8px] bg-danger hover:bg-danger-hover active:scale-[0.98] text-app text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-[background-color,transform] duration-[120ms] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
     'danger-link':
       'text-[12px] font-medium text-danger hover:underline cursor-pointer disabled:opacity-50',
     icon:
-      'w-8 h-8 rounded-[8px] text-secondary hover:text-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-colors inline-flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0',
+      'w-8 h-8 rounded-[8px] text-secondary hover:text-primary hover:bg-hover active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus transition-[background-color,color,transform] duration-[120ms] inline-flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0',
   };
   return (
     <button type="button" {...props} className={`${styles[variant]} ${className}`}>

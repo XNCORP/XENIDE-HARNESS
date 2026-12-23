@@ -4,6 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, RefreshCw, AlertCircle, CheckCircle2, X, ExternalLink } from 'lucide-react';
 import { UpdateState } from '../../types';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 
 interface UpdateModalProps {
   state: UpdateState;
@@ -90,6 +91,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const [confirmActiveWork, setConfirmActiveWork] = useState(false);
+  const { shouldRender, isVisible } = useAnimatedPresence(isOpen, 240);
 
   useEffect(() => {
     if (!isOpen) {
@@ -142,12 +144,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, confirmActiveWork, state.status, state.availableVersion, onCancelDownload, onCancelVersion, onClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const primaryBtnClass =
-    'h-[34px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover text-[var(--on-accent)] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50';
+    'h-[34px] px-4 rounded-[8px] bg-accent hover:bg-accent-hover active:scale-[0.98] text-[var(--on-accent)] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-[120ms] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-50';
   const secondaryBtnClass =
-    'h-[34px] px-3.5 rounded-[8px] bg-transparent border border-border-strong hover:bg-hover text-primary text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
+    'h-[34px] px-3.5 rounded-[8px] bg-transparent border border-border-strong hover:bg-hover active:scale-[0.98] text-primary text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-[120ms] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus';
 
   const percent = Math.round(state.progress?.percent || 0);
 
@@ -155,7 +157,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-overlay backdrop-blur-[2px]"
+        className={`fixed inset-0 bg-overlay backdrop-blur-[2px] transition-opacity duration-[240ms] ease-[var(--ease-smooth)] ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={() => {
           if (state.status === 'downloading') return;
           if (state.status === 'available' && state.availableVersion) {
@@ -170,7 +174,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="update-modal-title"
-        className="relative z-10 w-full max-w-[480px] rounded-[14px] bg-elevated border border-border-strong shadow-modal p-5 space-y-4 text-primary"
+        className={`relative z-10 w-full max-w-[480px] rounded-[14px] bg-elevated border border-border-strong shadow-modal p-5 space-y-4 text-primary transition-[opacity,transform] duration-[240ms] ease-[var(--ease-smooth)] ${
+          isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-[0.985]'
+        }`}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
