@@ -27,7 +27,7 @@ describe.skipIf(skipPlaywright)('Phase 5: All 13 Themes Playwright Screenshots &
     await server.listen();
     const addr = server.httpServer?.address();
     const port = typeof addr === 'object' && addr ? addr.port : 5173;
-    baseUrl = `http://localhost:${port}/tests/test-harness.html`;
+    baseUrl = `http://localhost:${port}/`;
 
     browser = await chromium.launch({ headless: true });
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
@@ -49,6 +49,19 @@ describe.skipIf(skipPlaywright)('Phase 5: All 13 Themes Playwright Screenshots &
         getConfig: async () => cfg,
         saveConfig: async (p: any) => Object.assign(cfg, p),
         listThreads: async () => [],
+        getAllThreads: async () => [],
+        listIdeProjects: async () => [],
+        listSkills: async () => [],
+        getMcpStatus: async () => ({}),
+        fetchModels: async () => cfg.availableModels,
+        getStoragePaths: async () => ({
+          chatHistoryPath: 'C:\\mock\\chat',
+          ideHistoryPath: 'C:\\mock\\ide',
+          defaultChatHistoryPath: 'C:\\mock\\chat',
+          defaultIdeHistoryPath: 'C:\\mock\\ide',
+          chatThreadsCount: 0,
+          ideProjectsCount: 0,
+        }),
         getActiveWorkspace: async () => null,
         getUpdateState: async () => ({
           status: 'idle',
@@ -87,8 +100,9 @@ describe.skipIf(skipPlaywright)('Phase 5: All 13 Themes Playwright Screenshots &
     const concreteThemes = THEMES.filter((t) => t.id !== 'system');
     expect(concreteThemes).toHaveLength(13);
 
+    await page.waitForSelector('button[title="Settings"]', { timeout: 25000 });
     await page.click('button[title="Settings"]');
-    await page.waitForSelector('h2#settings-modal-title', { timeout: 10000 });
+    await page.waitForSelector('h2#settings-modal-title', { timeout: 25000 });
     await page.getByRole('tab', { name: 'Appearance', exact: true }).click();
 
     for (const theme of concreteThemes) {

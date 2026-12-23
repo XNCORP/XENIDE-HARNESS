@@ -173,7 +173,7 @@ function createWindow() {
   const savedWinState = loadWindowState(winUserData, workAreas);
 
   const THEME_BG: Record<string, string> = {
-    dark: '#0f0f11',
+    dark: '#121212',
     light: '#f6f6f7',
     obsidian: '#000000',
     graphite: '#1a1c1f',
@@ -191,7 +191,7 @@ function createWindow() {
   const resolvedBgKey = savedTheme === 'system'
     ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
     : savedTheme;
-  const initialBgColor = THEME_BG[resolvedBgKey] || '#0f0f11';
+  const initialBgColor = THEME_BG[resolvedBgKey] || '#121212';
 
   mainWindow = new BrowserWindow({
     title: 'XENIDE',
