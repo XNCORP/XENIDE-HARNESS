@@ -100,6 +100,8 @@ export interface AppConfig {
   permissionRules?: any[];
   mcpReadOnlyTools?: string[];
   chatMcpEnabled?: boolean;
+  chatFileAccessEnabled?: boolean;
+  chatFileAccessMode?: 'restricted' | 'unrestricted';
   configWarnings?: string[];
   hasDroppedPermissionRules?: boolean;
 }
@@ -278,6 +280,12 @@ export interface UpdateProgressInfo {
   transferred: number;
   total: number;
   bytesPerSecond: number;
+}
+
+export interface ChatApprovalRequestPayload {
+  threadId: string;
+  streamId: string;
+  request: ApprovalRequest;
 }
 
 export interface UpdateState {

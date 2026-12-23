@@ -4,18 +4,60 @@
 import { BrowserWindow, shell } from 'electron';
 import { guardedHandle } from './senderGuard';
 import * as crypto from 'crypto';
+import * as os from 'os';
 import { ConfigManager } from '../services/configManager';
 import { McpManager } from '../mcp/mcpManager';
 import { evaluateToolPolicy } from '../agent/permissionPolicy';
+import { AGENT_TOOLS, AgentEngine } from '../agent/agentEngine';
+import { ApprovalManager } from '../agent/approvalManager';
 import { getProvider } from '../providers';
 import { SkillManager } from '../services/skillManager';
-import { ChatStartedPayload, ChatDeltaPayload } from '../types';
-import { ChatSendSchema, ChatStopSchema, LinkOpenExternalSchema } from './schemas';
+import { ChatStartedPayload, ChatDeltaPayload, ChatApprovalRequestPayload, ApprovalPreview } from '../types';
+import { ChatSendSchema, ChatStopSchema, LinkOpenExternalSchema, AgentApproveSchema } from './schemas';
+
+const CHAT_FILE_TOOL_NAMES = new Set([
+  'read_file',
+  'write_file',
+  'edit_file',
+  'multi_edit',
+  'list_dir',
+  'grep',
+  'glob',
+]);
+
+const CHAT_FILE_TOOLS = AGENT_TOOLS.filter((t) => CHAT_FILE_TOOL_NAMES.has(t.function.name));
+
+function buildChatFileApprovalPreview(toolName: string, input: Record<string, any>): ApprovalPreview {
+  const pathStr = typeof input?.path === 'string' ? input.path : undefined;
+  return {
+    path: pathStr,
+    ...(toolName === 'write_file' && typeof input?.content === 'string'
+      ? { newContent: input.content.slice(0, 300) }
+      : {}),
+    ...(toolName === 'edit_file' && typeof input?.target === 'string'
+      ? {
+          target: input.target.slice(0, 150),
+          replacement: typeof input?.replacement === 'string' ? input.replacement.slice(0, 150) : '',
+        }
+      : {}),
+    ...(toolName === 'multi_edit' && Array.isArray(input?.edits)
+      ? {
+          edits: input.edits.slice(0, 4).map((e: any) => ({
+            path: String(e?.path || ''),
+            target: String(e?.target || '').slice(0, 100),
+            replacement: String(e?.replacement || '').slice(0, 100),
+          })),
+        }
+      : {}),
+    ...(typeof input?.pattern === 'string' ? { command: `pattern: ${input.pattern}` } : {}),
+  };
+}
 
 export class ChatStreamManager {
   private chatStreams = new Map<string, { controller: AbortController; threadId: string }>();
   private activeThreadStreams = new Map<string, string>();
   private lastSendTime = new Map<string, number>();
+  private approvalManager = new ApprovalManager();
 
   public isThreadGenerating(threadId: string): boolean {
     return this.activeThreadStreams.has(threadId);
@@ -26,6 +68,7 @@ export class ChatStreamManager {
   }
 
   public killAllChatStreams() {
+    this.approvalManager.abortAll('Chat streams stopped');
     for (const stream of this.chatStreams.values()) {
       try { stream.controller.abort(); } catch {}
     }
@@ -129,7 +172,11 @@ export class ChatStreamManager {
 CRITICAL OPERATIONAL RULES:
 1. When asked what model you are, state directly that you are running on ${activeModel}.
 2. When asked about your thinking level, thinking effort, reasoning depth, or reasoning mode, you must confirm that your thinking effort is currently set to "${effortCapitalized}" (${effortDesc}) in the XENIDE settings. Never claim or say that you do not have a user-adjustable thinking level or reasoning mode.
-3. Skills: You support AI skills and skill installations. Skills can be placed or installed into .xenide/skills/ or ~/.xenide/skills/.${skillsPrompt}`;
+3. Skills: You support AI skills and skill installations. Skills can be placed or installed into .xenide/skills/ or ~/.xenide/skills/.${
+        config.chatFileAccessEnabled
+          ? `\n4. File Access in Chat Mode: Enabled (${config.chatFileAccessMode === 'unrestricted' ? 'unrestricted — file tools run without approval' : 'restricted — file tools require user permission before execution'}).`
+          : ''
+      }${skillsPrompt}`;
 
       const estimateChatTokens = (msg: any): number => {
         if (Array.isArray(msg?.content)) {
@@ -163,6 +210,27 @@ CRITICAL OPERATIONAL RULES:
       const mcp = getMcpManager();
       const chatMcpEnabled = Boolean(config.chatMcpEnabled);
       const mcpTools = chatMcpEnabled && mcp ? mcp.getOpenAiTools() : [];
+      const chatFileAccessEnabled = Boolean(config.chatFileAccessEnabled);
+      const chatFileAccessMode = config.chatFileAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted';
+      const availableTools = [
+        ...mcpTools,
+        ...(chatFileAccessEnabled ? CHAT_FILE_TOOLS : []),
+      ];
+
+      let fileEngine: AgentEngine | null = null;
+      const getFileEngine = () => {
+        if (!fileEngine) {
+          const wsRoot = activeWs || os.homedir();
+          fileEngine = new AgentEngine(
+            wsRoot,
+            { ...config, permissionMode: 'auto-all' },
+            undefined,
+            undefined,
+            configManager.getUserDataPath()
+          );
+        }
+        return fileEngine;
+      };
 
       const currentFormatted: any[] = [...formattedMessages];
       let finalContent = '';
@@ -200,7 +268,7 @@ CRITICAL OPERATIONAL RULES:
             temperature: config.temperature ?? 0.7,
             maxTokens: config.maxTokens,
             effort: effort || config.effortMode || 'medium',
-            tools: mcpTools.length > 0 ? mcpTools : undefined,
+            tools: availableTools.length > 0 ? availableTools : undefined,
             signal: controller.signal,
             keepImagesInHistory: config.keepImagesInHistory,
             onDelta: (delta, kind) => {
@@ -255,7 +323,48 @@ CRITICAL OPERATIONAL RULES:
             if (controller.signal.aborted) break;
             let toolOut = '';
             try {
-              if (!chatMcpEnabled) {
+              if (CHAT_FILE_TOOL_NAMES.has(tc.name)) {
+                if (!chatFileAccessEnabled) {
+                  toolOut = 'Error: File access is disabled in Chat mode.';
+                } else {
+                  let allowed = chatFileAccessMode === 'unrestricted';
+                  if (!allowed) {
+                    const wsRoot = activeWs || os.homedir();
+                    try {
+                      const approvalRes = await this.approvalManager.enqueueRequest(
+                        {
+                          toolCallId: tc.id,
+                          tool: tc.name,
+                          input: tc.arguments || {},
+                          workspace: wsRoot,
+                          reason: `Chat mode (restricted) requires permission to run ${tc.name}.`,
+                          preview: buildChatFileApprovalPreview(tc.name, tc.arguments || {}),
+                        },
+                        (request) => {
+                          const currentWin = getMainWindow();
+                          if (currentWin && !currentWin.isDestroyed()) {
+                            const payload: ChatApprovalRequestPayload = {
+                              threadId,
+                              streamId,
+                              request,
+                            };
+                            event.sender.send('chat:approval-request', payload);
+                          }
+                        }
+                      );
+                      allowed = Boolean(approvalRes.allow);
+                    } catch {
+                      allowed = false;
+                    }
+                  }
+                  if (controller.signal.aborted) break;
+                  if (!allowed) {
+                    toolOut = `Error: User denied permission to run ${tc.name} in Chat mode.`;
+                  } else {
+                    toolOut = await getFileEngine().executeTool(tc.name, tc.arguments || {});
+                  }
+                }
+              } else if (!chatMcpEnabled) {
                 toolOut = 'Error: MCP tools are disabled in Chat mode.';
               } else if (!mcp) {
                 throw new Error('MCP manager unavailable');
@@ -328,6 +437,7 @@ CRITICAL OPERATIONAL RULES:
       const { streamId } = parsed.data;
       const entry = this.chatStreams.get(streamId);
       if (entry) {
+        this.approvalManager.abortAll('Stream stopped by user');
         entry.controller.abort();
         this.chatStreams.delete(streamId);
         if (this.activeThreadStreams.get(entry.threadId) === streamId) {
@@ -336,6 +446,15 @@ CRITICAL OPERATIONAL RULES:
         return true;
       }
       return false;
+    });
+
+    guardedHandle('chat:approve', getMainWindow, async (_, raw) => {
+      const parsed = AgentApproveSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw new Error('Invalid chat:approve payload');
+      }
+      const result = await this.approvalManager.handleApprovalResponse(parsed.data);
+      return result.allow;
     });
 
     guardedHandle('link:open-external', getMainWindow, async (_, rawUrl) => {

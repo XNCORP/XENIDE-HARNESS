@@ -11,6 +11,7 @@ import type {
   FileItem,
   ChatDeltaPayload,
   ChatStartedPayload,
+  ChatApprovalRequestPayload,
   AgentTaskResult,
   ToolCallRecord,
   ApprovalRequest,
@@ -36,6 +37,8 @@ export interface WindowXlaude {
   stopChatMessage: (streamId: string) => Promise<boolean>;
   onChatDelta: (callback: (payload: ChatDeltaPayload) => void) => () => void;
   onChatStarted: (callback: (payload: ChatStartedPayload) => void) => () => void;
+  onChatApprovalRequest: (callback: (payload: ChatApprovalRequestPayload) => void) => () => void;
+  approveChatAction: (id: string, allow: boolean, remember?: boolean) => Promise<boolean>;
 
   listThreads: () => Promise<ThreadSummary[]>;
   getThread: (id: string) => Promise<ThreadData | null>;

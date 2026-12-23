@@ -46,6 +46,10 @@ interface ModelTabProps {
   onSerifAssistantTextChange: (v: boolean) => void;
   chatMcpEnabled: boolean;
   onChatMcpEnabledChange: (v: boolean) => void;
+  chatFileAccessEnabled: boolean;
+  onChatFileAccessEnabledChange: (v: boolean) => void;
+  chatFileAccessMode: 'restricted' | 'unrestricted';
+  onChatFileAccessModeChange: (v: 'restricted' | 'unrestricted') => void;
   systemPrompt: string;
   onSystemPromptChange: (v: string) => void;
 }
@@ -72,6 +76,10 @@ export const ModelTab: React.FC<ModelTabProps> = ({
   onSerifAssistantTextChange,
   chatMcpEnabled,
   onChatMcpEnabledChange,
+  chatFileAccessEnabled,
+  onChatFileAccessEnabledChange,
+  chatFileAccessMode,
+  onChatFileAccessModeChange,
   systemPrompt,
   onSystemPromptChange,
 }) => {
@@ -224,6 +232,41 @@ export const ModelTab: React.FC<ModelTabProps> = ({
             title="Allow MCP tools in Chat mode"
             description="Chat MCP calls run only for tools in mcpReadOnlyTools; all other tools are blocked in Chat because Chat has no approval dialog."
           />
+          <div>
+            <Toggle
+              checked={chatFileAccessEnabled}
+              onChange={onChatFileAccessEnabledChange}
+              title="Allow Files Access in Chat mode"
+              description="Allow the assistant to read, list, search, write, and edit files during Chat mode."
+            />
+            {chatFileAccessEnabled && (
+              <div className="pb-3 pt-1 pl-0.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[12px] font-medium text-secondary">
+                    File access permission
+                  </span>
+                  <div className="w-56">
+                    <Select
+                      value={chatFileAccessMode}
+                      onChange={(val) =>
+                        onChatFileAccessModeChange(val === 'unrestricted' ? 'unrestricted' : 'restricted')
+                      }
+                      aria-label="Chat file access permission"
+                      options={[
+                        { value: 'restricted', label: 'Restricted (Ask permission)' },
+                        { value: 'unrestricted', label: 'Unrestricted (No permission)' },
+                      ]}
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted leading-snug">
+                  {chatFileAccessMode === 'restricted'
+                    ? 'Restricted: agent asks for your permission before performing file actions.'
+                    : 'Unrestricted: no permission needed for file actions.'}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </Section>
 

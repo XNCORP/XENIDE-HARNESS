@@ -88,13 +88,15 @@ const DEFAULT_CONFIG: AppConfig = {
   supportsImages: true,
   serifAssistantText: false,
   chatMcpEnabled: false,
+  chatFileAccessEnabled: false,
+  chatFileAccessMode: 'restricted',
 };
 
 const ALLOWED_KEYS = new Set([
   'baseUrl', 'selectedModel', 'availableModels', 'systemPrompt',
   'temperature', 'permissionMode', 'effortMode', 'maxTokens', 'contextLimit',
   'supportsImages', 'keepImagesInHistory', 'serifAssistantText', 'commandTimeout', 'maxTurns', 'apiKey', 'clearApiKey',
-  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'permissionRules', 'profileName', 'modelTierFilter', 'theme', 'chatHistoryPath', 'ideHistoryPath',
+  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'chatFileAccessEnabled', 'chatFileAccessMode', 'permissionRules', 'profileName', 'modelTierFilter', 'theme', 'chatHistoryPath', 'ideHistoryPath',
 ]);
 
 interface StoredConfigFile extends Omit<AppConfig, 'hasApiKey' | 'apiKey'> {
@@ -674,6 +676,9 @@ export class ConfigManager {
       ...(this.config.supportsImages !== undefined ? { supportsImages: this.config.supportsImages } : {}),
       ...(this.config.keepImagesInHistory !== undefined ? { keepImagesInHistory: this.config.keepImagesInHistory } : {}),
       ...(this.config.serifAssistantText !== undefined ? { serifAssistantText: this.config.serifAssistantText } : {}),
+      ...(this.config.chatMcpEnabled !== undefined ? { chatMcpEnabled: this.config.chatMcpEnabled } : {}),
+      ...(this.config.chatFileAccessEnabled !== undefined ? { chatFileAccessEnabled: this.config.chatFileAccessEnabled } : {}),
+      ...(this.config.chatFileAccessMode !== undefined ? { chatFileAccessMode: this.config.chatFileAccessMode } : {}),
       ...(this.config.commandTimeout !== undefined ? { commandTimeout: this.config.commandTimeout } : {}),
       ...(this.config.maxTurns !== undefined ? { maxTurns: this.config.maxTurns } : {}),
       ...(this.config.mcpServers !== undefined ? { mcpServers: this.config.mcpServers } : {}),

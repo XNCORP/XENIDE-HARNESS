@@ -108,6 +108,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [keepImagesInHistory, setKeepImagesInHistory] = useState(false);
   const [serifAssistantText, setSerifAssistantText] = useState(false);
   const [chatMcpEnabled, setChatMcpEnabled] = useState(false);
+  const [chatFileAccessEnabled, setChatFileAccessEnabled] = useState(false);
+  const [chatFileAccessMode, setChatFileAccessMode] = useState<'restricted' | 'unrestricted'>('restricted');
 
   // Agent
   const [permissionMode, setPermissionMode] = useState<PermissionMode>('ask');
@@ -187,6 +189,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setKeepImagesInHistory(config.keepImagesInHistory ?? false);
       setSerifAssistantText(config.serifAssistantText ?? false);
       setChatMcpEnabled(config.chatMcpEnabled ?? false);
+      setChatFileAccessEnabled(config.chatFileAccessEnabled ?? false);
+      setChatFileAccessMode(config.chatFileAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted');
       setPermissionMode(config.permissionMode || 'ask');
       setContextLimit(config.contextLimit ?? 100000);
       setCommandTimeout(config.commandTimeout ?? 120);
@@ -210,6 +214,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         keepImagesInHistory: config.keepImagesInHistory ?? false,
         serifAssistantText: config.serifAssistantText ?? false,
         chatMcpEnabled: config.chatMcpEnabled ?? false,
+        chatFileAccessEnabled: config.chatFileAccessEnabled ?? false,
+        chatFileAccessMode: config.chatFileAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted',
         permissionMode: config.permissionMode || 'ask',
         contextLimit: config.contextLimit ?? 100000,
         commandTimeout: config.commandTimeout ?? 120,
@@ -359,6 +365,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     keepImagesInHistory,
     serifAssistantText,
     chatMcpEnabled,
+    chatFileAccessEnabled,
+    chatFileAccessMode,
     permissionMode,
     contextLimit,
     commandTimeout,
@@ -561,6 +569,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         keepImagesInHistory,
         serifAssistantText,
         chatMcpEnabled,
+        chatFileAccessEnabled,
+        chatFileAccessMode,
         provider,
         mcpServers,
         profileName: profileName.trim() || config?.defaultProfileName || '',
@@ -674,6 +684,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onSerifAssistantTextChange={setSerifAssistantText}
               chatMcpEnabled={chatMcpEnabled}
               onChatMcpEnabledChange={setChatMcpEnabled}
+              chatFileAccessEnabled={chatFileAccessEnabled}
+              onChatFileAccessEnabledChange={setChatFileAccessEnabled}
+              chatFileAccessMode={chatFileAccessMode}
+              onChatFileAccessModeChange={setChatFileAccessMode}
               systemPrompt={systemPrompt}
               onSystemPromptChange={setSystemPrompt}
             />
@@ -852,6 +866,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   setMaxTurns(50);
                   setProfileName(config?.defaultProfileName || '');
                   setTheme('system');
+                  setChatFileAccessEnabled(false);
+                  setChatFileAccessMode('restricted');
                   onPreviewTheme?.('system');
                   setConfirmResetModal(false);
                 }}

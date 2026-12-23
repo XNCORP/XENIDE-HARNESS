@@ -19,8 +19,9 @@ import {
   Check,
   Eye,
   EyeOff,
+  ShieldAlert,
 } from 'lucide-react';
-import { ChatMessage, ContentPart, AppConfig, ChatDeltaPayload, ChatStartedPayload, ThreadData, EffortMode, SkillItem } from '../../types';
+import { ChatMessage, ContentPart, AppConfig, ChatDeltaPayload, ChatStartedPayload, ChatApprovalRequestPayload, ThreadData, EffortMode, SkillItem } from '../../types';
 import { UserMessage } from './UserMessage';
 import { AssistantMessage } from './AssistantMessage';
 import { ModeSwitcher } from '../layout/ModeSwitcher';
@@ -405,6 +406,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
   const pendingStopByThreadRef = useRef<Record<string, boolean>>({});
   const deltaQueueRef = useRef<ChatDeltaPayload[]>([]);
   const rafIdRef = useRef<number | null>(null);
+  const [pendingApprovals, setPendingApprovals] = useState<Record<string, ChatApprovalRequestPayload>>({});
 
   // C5: Reasoning duration tracking
   const reasoningStartTimes = useRef<Record<string, number>>({});
@@ -851,9 +853,14 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+    const unsubApproval = window.xlaude.onChatApprovalRequest?.((payload: ChatApprovalRequestPayload) => {
+      setPendingApprovals((prev) => ({ ...prev, [payload.threadId]: payload }));
+    });
+
     return () => {
       unsubStarted();
       unsubDelta();
+      unsubApproval?.();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (hiddenTimer !== null) {
         clearTimeout(hiddenTimer);
@@ -917,6 +924,12 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     }
 
     setGeneratingStreams((prev) => {
+      const next = { ...prev };
+      delete next[threadId];
+      return next;
+    });
+    setPendingApprovals((prev) => {
+      if (!prev[threadId]) return prev;
       const next = { ...prev };
       delete next[threadId];
       return next;
@@ -1008,6 +1021,12 @@ export const ChatMode: React.FC<ChatModeProps> = ({
     isGeneratingRef.current[threadIdToStop] = false;
 
     setGeneratingStreams((prev) => {
+      const next = { ...prev };
+      delete next[threadIdToStop];
+      return next;
+    });
+    setPendingApprovals((prev) => {
+      if (!prev[threadIdToStop]) return prev;
       const next = { ...prev };
       delete next[threadIdToStop];
       return next;
@@ -1631,6 +1650,73 @@ export const ChatMode: React.FC<ChatModeProps> = ({
             </div>
           </div>
         )}
+
+        {/* Restricted File Access Approval Prompt */}
+        {pendingApprovals[activeThreadId] && (() => {
+          const pending = pendingApprovals[activeThreadId];
+          const req = pending.request;
+          const handleRespond = async (allow: boolean) => {
+            setPendingApprovals((prev) => {
+              const next = { ...prev };
+              delete next[activeThreadId];
+              return next;
+            });
+            try {
+              await window.xlaude.approveChatAction(req.id, allow, false);
+            } catch {
+              // ignore if stream already aborted
+            }
+          };
+          return (
+            <div
+              role="alertdialog"
+              aria-label="File access permission required"
+              className="mb-2.5 p-3 rounded-[10px] bg-elevated border border-border-strong space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldAlert className="w-4 h-4 text-accent shrink-0" />
+                  <span className="text-[12.5px] font-semibold text-primary truncate">
+                    Permission required: <span className="font-mono text-accent">{req.tool}</span>
+                  </span>
+                </div>
+                <span className="text-[10.5px] px-1.5 py-0.5 rounded bg-accent-soft text-accent font-medium shrink-0">
+                  Restricted
+                </span>
+              </div>
+              {(req.preview?.path || req.preview?.command) && (
+                <div className="text-[12px] text-secondary font-mono break-all">
+                  {[req.preview.path ? `Path: ${req.preview.path}` : '', req.preview.command || '']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+              )}
+              {(req.preview?.newContent || req.preview?.target) && (
+                <pre className="text-[11px] font-mono bg-app border border-divider rounded-[6px] p-2 max-h-24 overflow-y-auto text-secondary whitespace-pre-wrap break-all">
+                  {req.preview.newContent
+                    ? `+ ${req.preview.newContent}`
+                    : `- ${req.preview.target}\n+ ${req.preview.replacement ?? ''}`}
+                </pre>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => handleRespond(false)}
+                  className="px-3 py-1 rounded-[6px] text-[12px] font-medium border border-border-strong text-secondary hover:text-primary hover:bg-hover transition-colors cursor-pointer"
+                >
+                  Deny
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRespond(true)}
+                  className="px-3 py-1 rounded-[6px] text-[12px] font-medium bg-accent hover:bg-accent-hover text-[var(--on-accent)] transition-colors cursor-pointer"
+                >
+                  Allow
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Queued Messages Preview */}
         {chatQueue.length > 0 && (

@@ -9,6 +9,7 @@ import {
   ApprovalRequest,
   ChatDeltaPayload,
   ChatStartedPayload,
+  ChatApprovalRequestPayload,
   ThreadSummary,
   ThreadData,
   IdeProjectHistory,
@@ -48,6 +49,15 @@ contextBridge.exposeInMainWorld('xlaude', {
     ipcRenderer.on('chat:started', handler);
     return () => ipcRenderer.removeListener('chat:started', handler);
   },
+
+  onChatApprovalRequest: (callback: (payload: ChatApprovalRequestPayload) => void) => {
+    const handler = (_: any, payload: ChatApprovalRequestPayload) => callback(payload);
+    ipcRenderer.on('chat:approval-request', handler);
+    return () => ipcRenderer.removeListener('chat:approval-request', handler);
+  },
+
+  approveChatAction: (id: string, allow: boolean, remember?: boolean): Promise<boolean> =>
+    ipcRenderer.invoke('chat:approve', { id, allow, remember }),
 
   // Thread Persistence
   listThreads: (): Promise<ThreadSummary[]> => ipcRenderer.invoke('thread:list'),

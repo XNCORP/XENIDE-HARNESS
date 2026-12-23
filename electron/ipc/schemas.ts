@@ -80,6 +80,8 @@ export const ConfigSaveSchema = z.object({
   })).optional(),
   mcpReadOnlyTools: z.array(z.string()).optional(),
   chatMcpEnabled: z.boolean().optional(),
+  chatFileAccessEnabled: z.boolean().optional(),
+  chatFileAccessMode: z.enum(['restricted', 'unrestricted']).optional(),
   mcpServers: z.record(z.string(), z.object({
     command: z.string(),
     args: z.array(z.string()).optional(),
