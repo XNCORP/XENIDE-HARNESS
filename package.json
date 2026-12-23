@@ -89,6 +89,7 @@
     "productName": "XENIDE",
     "copyright": "Copyright 2026 Md Rashedul Islam",
     "asar": true,
+    "compression": "maximum",
     "asarUnpack": [
       "**/node_modules/node-pty/**"
     ],

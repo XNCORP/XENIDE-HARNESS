@@ -34,7 +34,7 @@ XENIDE is a desktop AI chat client and coding agent for Windows built with Elect
 
 ## Install from Releases (Windows)
 
-1. Download `XENIDE-Setup.exe` (installer) or `XENIDE.exe` (portable) and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/XNCORP/XENIDE-HARNESS/releases).
+1. Download `XENIDE-Setup.exe` (recommended installer — fast startup) or `XENIDE.exe` (portable — unpacks on every launch, slower startup) and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/XNCORP/XENIDE-HARNESS/releases).
 2. Verify the SHA-256 checksum and GitHub build provenance attestation:
    ```powershell
    Get-FileHash ".\XENIDE-Setup.exe" -Algorithm SHA256
