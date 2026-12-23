@@ -8,9 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **GitHub Releases Auto-Update (Windows)**: Added `UpdateManager` (`electron-updater`), `update:*` guarded IPC channels, startup (5s) and 6-hour background checks for packaged builds, manual **Check for updates** in Settings -> About, themed `UpdateModal` with safe release notes, download progress/cancellation, active-work restart confirmation, and portable-mode GitHub Releases link fallback.
+- **Redesigned 13-Theme System**: Replaced previous themes with `System`, `Dark`, `Obsidian`, `Graphite`, `Tokyo Night`, `Nord`, `Dracula`, `Catppuccin`, `Emerald`, `Amber`, `Light`, `Paper`, `Solar Light`, and `Frost`, grouped Dark/Light in Appearance, synced with Monaco (`syncMonacoTheme`), xterm, syntax highlighting, and startup window background, plus automatic migration of legacy theme IDs.
+- **Micro-animations & ActivityIndicator**: Added `120ms`/`180ms`/`240ms` motion tokens, `useAnimatedPresence` modal/dropdown transitions, new-message/card entry animations without re-animating scrolled history, `prefers-reduced-motion` support, and `ActivityIndicator` (morphing SVG glyph, shimmering rotating words, real tool/approval state labels, elapsed time).
 
 ### Changed
-- Renamed NSIS installer artifact to `XENIDE-Setup.exe` (matching `latest.yml` and `XENIDE-Setup.exe.blockmap` for `electron-updater`) and added `build.publish` configuration.
+- Renamed NSIS installer artifact to `XENIDE-Setup.exe` (matching `latest.yml` and `XENIDE-Setup.exe.blockmap` for `electron-updater`), added `build.publish` and `compression: "maximum"`.
 
 ## [1.0.3] - 2026-12-21
 
