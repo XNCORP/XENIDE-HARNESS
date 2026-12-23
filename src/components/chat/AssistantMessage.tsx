@@ -4,7 +4,6 @@
 import React from 'react';
 import {
   AlertCircle,
-  Loader2,
   RotateCcw,
   Copy,
   Check,
@@ -14,6 +13,7 @@ import {
 import { ContentPart } from '../../types';
 import { LazyMarkdownRenderer } from './LazyMarkdownRenderer';
 import { formatElapsed } from '../../lib/formatElapsed';
+import { ActivityIndicator } from '../common/ActivityIndicator';
 import { extractUserMessageText } from './UserMessage';
 
 export interface AssistantMessageProps {
@@ -40,11 +40,9 @@ export const ThinkingBlock: React.FC<{
 }> = ({ id, reasoning, isStreaming, elapsedSecs }) => {
   const [collapsed, setCollapsed] = React.useState(true);
 
-  const summaryLabel = isStreaming
-    ? 'Thinking...'
-    : elapsedSecs
-      ? `Thought for ${formatElapsed(elapsedSecs)}`
-      : 'Thinking process';
+  const summaryLabel = elapsedSecs
+    ? `Thought for ${formatElapsed(elapsedSecs)}`
+    : 'Thinking process';
 
   return (
     <div className="mb-[12px] text-xs text-muted">
@@ -54,10 +52,14 @@ export const ThinkingBlock: React.FC<{
         aria-expanded={!collapsed}
         className="w-full h-8 px-1 py-1 rounded-[6px] flex items-center justify-between text-muted hover:text-secondary hover:bg-hover/60 transition-colors cursor-pointer"
       >
-        <span className="flex items-center gap-1.5 min-w-0 truncate">
-          <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isStreaming ? 'text-accent animate-pulse' : 'text-muted'}`} />
-          <span className="truncate">{summaryLabel}</span>
-        </span>
+        {isStreaming ? (
+          <ActivityIndicator active elapsedSecs={elapsedSecs} />
+        ) : (
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
+            <Sparkles className="w-3.5 h-3.5 shrink-0 text-muted" />
+            <span className="truncate">{summaryLabel}</span>
+          </span>
+        )}
         <ChevronRight
           className={`w-3.5 h-3.5 shrink-0 text-muted transition-transform duration-150 ${
             collapsed ? '' : 'rotate-90'
@@ -67,7 +69,7 @@ export const ThinkingBlock: React.FC<{
       {!collapsed && (
         <div
           id={id ? `thinking-content-${id}` : undefined}
-          className="mt-1.5 pl-3 ml-1.5 border-l border-divider whitespace-pre-wrap font-sans text-[13px] leading-[1.55] text-[#9a9a9a] select-text"
+          className="mt-1.5 pl-3 ml-1.5 border-l border-divider whitespace-pre-wrap font-sans text-[13px] leading-[1.55] text-secondary select-text"
         >
           {reasoning}
         </div>
@@ -108,7 +110,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
           <ThinkingBlock
             id={id}
             reasoning={reasoning}
-            isStreaming={isStreaming}
+            isStreaming={isStreaming && !textContent}
             elapsedSecs={reasoningElapsed}
           />
         )}
@@ -133,10 +135,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
           )}
 
           {isStreaming && !textContent && !reasoning && !error && (
-            <span className="text-muted inline-flex items-center gap-1.5 text-xs">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-accent" />
-              <span>Thinking...</span>
-            </span>
+            <ActivityIndicator active />
           )}
 
           {isStreaming && (Boolean(textContent) || Boolean(reasoning)) && (

@@ -1067,6 +1067,78 @@ input[type="range"].x-slider:active::-webkit-slider-thumb {
     border-color var(--t-mid) var(--ease-smooth);
 }
 
+/* Activity Indicator: dots -> star morph & shimmer */
+@keyframes xenide-glyph-spin {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(90deg) scale(1.08);
+  }
+}
+
+@keyframes xenide-glyph-star-pulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes xenide-glyph-dots-fade {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.xenide-activity-glyph {
+  transform-origin: center;
+  animation: xenide-glyph-spin 2.8s var(--ease-smooth) infinite;
+}
+
+.xenide-glyph-star {
+  transform-origin: center;
+  animation: xenide-glyph-star-pulse 2.8s var(--ease-smooth) infinite;
+}
+
+.xenide-glyph-dot-1,
+.xenide-glyph-dot-2,
+.xenide-glyph-dot-3,
+.xenide-glyph-dot-4 {
+  animation: xenide-glyph-dots-fade 2.8s var(--ease-smooth) infinite;
+}
+
+@keyframes xenide-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.xenide-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--text-secondary) 0%,
+    var(--text-primary) 45%,
+    var(--accent) 50%,
+    var(--text-primary) 55%,
+    var(--text-secondary) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xenide-shimmer 2.2s linear infinite;
+}
+
 .xenide-settings-modal input[type="range"].xs-slider {
   -webkit-appearance: none;
   appearance: none;

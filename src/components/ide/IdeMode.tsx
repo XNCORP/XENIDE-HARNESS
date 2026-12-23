@@ -41,6 +41,7 @@ import { ModelEffortSelector } from '../chat/ModelEffortSelector';
 import { UserMessage } from '../chat/UserMessage';
 import { AssistantMessage } from '../chat/AssistantMessage';
 import { AgentComposer } from './AgentComposer';
+import { mapToolNameToActivityState, RealActivityState } from '../common/ActivityIndicator';
 import { EffortMode } from '../../types';
 import { copyTextToClipboard } from '../../lib/clipboard';
 
@@ -683,6 +684,20 @@ function makeShortId(prefix: string): string {
     }
   };
   handleSaveFileRef.current = handleSaveFile;
+
+  const activeActivityState: RealActivityState | undefined = useMemo(() => {
+    if (!isRunning) return undefined;
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i];
+      if (l.type === 'approval' && l.decision === 'pending') {
+        return 'Waiting for approval';
+      }
+      if (l.type === 'tool' && l.tool?.status === 'running') {
+        return mapToolNameToActivityState(l.tool.name);
+      }
+    }
+    return undefined;
+  }, [isRunning, logs]);
 
   // Task Queue Management
   const handleQueueTask = (promptText?: string) => {
@@ -2064,6 +2079,7 @@ function makeShortId(prefix: string): string {
                   onAttachFiles={handleFileAttach}
                   isRunning={isRunning}
                   elapsedSecs={elapsedSecs}
+                  activityState={activeActivityState}
                   planMode={planMode}
                   setPlanMode={setPlanMode}
                   hasPlan={hasPlan}
