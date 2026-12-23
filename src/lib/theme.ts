@@ -24,12 +24,26 @@ export const VALID_THEME_IDS: readonly ThemeId[] = [
   'system',
   'dark',
   'light',
-  'midnight',
-  'forest',
-  'rose',
-  'violet',
-  'arctic',
+  'obsidian',
+  'graphite',
+  'tokyo-night',
+  'nord',
+  'dracula',
+  'catppuccin',
+  'emerald',
+  'amber',
+  'paper',
+  'solar-light',
+  'frost',
 ] as const;
+
+export const LEGACY_THEME_MIGRATIONS: Record<string, ThemeId> = {
+  midnight: 'tokyo-night',
+  forest: 'emerald',
+  rose: 'dracula',
+  violet: 'catppuccin',
+  arctic: 'frost',
+};
 
 export const THEMES: readonly ThemeMeta[] = [
   {
@@ -37,12 +51,12 @@ export const THEMES: readonly ThemeMeta[] = [
     name: 'System',
     base: 'dark',
     preview: {
-      app: '#121212',
-      sidebar: '#171717',
-      main: '#1b1b1b',
-      elevated: '#222222',
-      text: '#ececec',
-      accent: '#d97757',
+      app: '#0f0f11',
+      sidebar: '#131316',
+      main: '#17171a',
+      elevated: '#1f1f24',
+      text: '#ededf0',
+      accent: '#8b7cf6',
     },
   },
   {
@@ -50,12 +64,116 @@ export const THEMES: readonly ThemeMeta[] = [
     name: 'Dark',
     base: 'dark',
     preview: {
-      app: '#121212',
-      sidebar: '#171717',
-      main: '#1b1b1b',
-      elevated: '#222222',
-      text: '#ececec',
-      accent: '#d97757',
+      app: '#0f0f11',
+      sidebar: '#131316',
+      main: '#17171a',
+      elevated: '#1f1f24',
+      text: '#ededf0',
+      accent: '#8b7cf6',
+    },
+  },
+  {
+    id: 'obsidian',
+    name: 'Obsidian',
+    base: 'dark',
+    preview: {
+      app: '#000000',
+      sidebar: '#060607',
+      main: '#0b0b0c',
+      elevated: '#141416',
+      text: '#f2f2f2',
+      accent: '#3ecfcf',
+    },
+  },
+  {
+    id: 'graphite',
+    name: 'Graphite',
+    base: 'dark',
+    preview: {
+      app: '#1a1c1f',
+      sidebar: '#1e2024',
+      main: '#22252a',
+      elevated: '#2a2e35',
+      text: '#e6e8eb',
+      accent: '#7aa2f7',
+    },
+  },
+  {
+    id: 'tokyo-night',
+    name: 'Tokyo Night',
+    base: 'dark',
+    preview: {
+      app: '#16161e',
+      sidebar: '#181822',
+      main: '#1a1b26',
+      elevated: '#232535',
+      text: '#c0caf5',
+      accent: '#bb9af7',
+    },
+  },
+  {
+    id: 'nord',
+    name: 'Nord',
+    base: 'dark',
+    preview: {
+      app: '#272c36',
+      sidebar: '#2a303b',
+      main: '#2e3440',
+      elevated: '#373e4c',
+      text: '#eceff4',
+      accent: '#88c0d0',
+    },
+  },
+  {
+    id: 'dracula',
+    name: 'Dracula',
+    base: 'dark',
+    preview: {
+      app: '#21222c',
+      sidebar: '#242631',
+      main: '#282a36',
+      elevated: '#323544',
+      text: '#f8f8f2',
+      accent: '#ff79c6',
+    },
+  },
+  {
+    id: 'catppuccin',
+    name: 'Catppuccin',
+    base: 'dark',
+    preview: {
+      app: '#181825',
+      sidebar: '#1b1b29',
+      main: '#1e1e2e',
+      elevated: '#27273a',
+      text: '#cdd6f4',
+      accent: '#cba6f7',
+    },
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald',
+    base: 'dark',
+    preview: {
+      app: '#0b1210',
+      sidebar: '#0e1613',
+      main: '#111a17',
+      elevated: '#182420',
+      text: '#e3f1ea',
+      accent: '#34d399',
+    },
+  },
+  {
+    id: 'amber',
+    name: 'Amber',
+    base: 'dark',
+    preview: {
+      app: '#14100b',
+      sidebar: '#18130d',
+      main: '#1c1710',
+      elevated: '#251f16',
+      text: '#f3ead9',
+      accent: '#f5a524',
     },
   },
   {
@@ -63,77 +181,51 @@ export const THEMES: readonly ThemeMeta[] = [
     name: 'Light',
     base: 'light',
     preview: {
-      app: '#f4f3f1',
-      sidebar: '#faf9f7',
+      app: '#f6f6f7',
+      sidebar: '#fbfbfc',
       main: '#ffffff',
       elevated: '#ffffff',
-      text: '#1f1e1d',
-      accent: '#b4532f',
+      text: '#1c1c1f',
+      accent: '#5b4bd6',
     },
   },
   {
-    id: 'midnight',
-    name: 'Midnight',
-    base: 'dark',
-    preview: {
-      app: '#0b1020',
-      sidebar: '#10172a',
-      main: '#141c33',
-      elevated: '#1c2540',
-      text: '#e6e9f5',
-      accent: '#6c8cff',
-    },
-  },
-  {
-    id: 'forest',
-    name: 'Forest',
-    base: 'dark',
-    preview: {
-      app: '#0e1512',
-      sidebar: '#131c18',
-      main: '#17231d',
-      elevated: '#1f2e26',
-      text: '#e4efe8',
-      accent: '#4cc38a',
-    },
-  },
-  {
-    id: 'rose',
-    name: 'Rose',
-    base: 'dark',
-    preview: {
-      app: '#161013',
-      sidebar: '#1d151a',
-      main: '#241a20',
-      elevated: '#2e2129',
-      text: '#f3e8ec',
-      accent: '#f0719b',
-    },
-  },
-  {
-    id: 'violet',
-    name: 'Violet',
-    base: 'dark',
-    preview: {
-      app: '#110f18',
-      sidebar: '#171422',
-      main: '#1d192b',
-      elevated: '#262137',
-      text: '#ebe8f6',
-      accent: '#a78bfa',
-    },
-  },
-  {
-    id: 'arctic',
-    name: 'Arctic',
+    id: 'paper',
+    name: 'Paper',
     base: 'light',
     preview: {
-      app: '#eaf0f6',
-      sidebar: '#f3f7fb',
-      main: '#ffffff',
+      app: '#f3eee3',
+      sidebar: '#f7f3ea',
+      main: '#fbf8f1',
       elevated: '#ffffff',
-      text: '#16222e',
-      accent: '#1d6fa5',
+      text: '#2b2620',
+      accent: '#9a5b13',
+    },
+  },
+  {
+    id: 'solar-light',
+    name: 'Solar Light',
+    base: 'light',
+    preview: {
+      app: '#eee8d5',
+      sidebar: '#f5f0e0',
+      main: '#fdf6e3',
+      elevated: '#fffdf7',
+      text: '#073642',
+      accent: '#1f6fa8',
+    },
+  },
+  {
+    id: 'frost',
+    name: 'Frost',
+    base: 'light',
+    preview: {
+      app: '#e8eef5',
+      sidebar: '#f0f5fa',
+      main: '#f8fbff',
+      elevated: '#ffffff',
+      text: '#14202e',
+      accent: '#0b6bcb',
     },
   },
 ] as const;
@@ -142,8 +234,16 @@ export function isValidThemeId(val: unknown): val is ThemeId {
   return typeof val === 'string' && (VALID_THEME_IDS as readonly string[]).includes(val);
 }
 
+export function migrateThemeId(val: unknown): ThemeId {
+  if (isValidThemeId(val)) return val;
+  if (typeof val === 'string' && val in LEGACY_THEME_MIGRATIONS) {
+    return LEGACY_THEME_MIGRATIONS[val];
+  }
+  return 'system';
+}
+
 export function resolveTheme(theme: ThemeId | undefined, prefersDark = true): ResolvedThemeId {
-  const normalized: ThemeId = isValidThemeId(theme) ? theme : 'system';
+  const normalized = migrateThemeId(theme);
   if (normalized === 'system') {
     return prefersDark ? 'dark' : 'light';
   }
@@ -151,7 +251,7 @@ export function resolveTheme(theme: ThemeId | undefined, prefersDark = true): Re
 }
 
 export function isLightTheme(resolved: ResolvedThemeId): boolean {
-  return resolved === 'light' || resolved === 'arctic';
+  return resolved === 'light' || resolved === 'paper' || resolved === 'solar-light' || resolved === 'frost';
 }
 
 export function getSystemPrefersDark(): boolean {

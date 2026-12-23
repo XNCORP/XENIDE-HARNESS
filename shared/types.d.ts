@@ -4,7 +4,21 @@
 export type PermissionMode = 'plan' | 'ask' | 'auto-edit' | 'auto-all';
 export type EffortMode = 'balanced' | 'medium' | 'high' | 'ultra';
 export type ModelTierFilter = 'all' | 'free' | 'paid';
-export type ThemeId = 'system' | 'dark' | 'light' | 'midnight' | 'forest' | 'rose' | 'violet' | 'arctic';
+export type ThemeId =
+  | 'system'
+  | 'dark'
+  | 'light'
+  | 'obsidian'
+  | 'graphite'
+  | 'tokyo-night'
+  | 'nord'
+  | 'dracula'
+  | 'catppuccin'
+  | 'emerald'
+  | 'amber'
+  | 'paper'
+  | 'solar-light'
+  | 'frost';
 
 export interface SkillItem {
   name: string;

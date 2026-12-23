@@ -2341,8 +2341,8 @@ export const ChatMode: React.FC<ChatModeProps> = ({
         {/* Confirmation modal for message drop >2 */}
         {confirmDropCount !== null && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-            <div className="bg-sidebar border border-amber-500/50 rounded-xl p-5 max-w-sm w-full shadow-2xl">
-              <h4 className="text-sm font-semibold text-amber-300 mb-2">Truncate Conversation?</h4>
+            <div className="bg-sidebar border border-warning/40 rounded-xl p-5 max-w-sm w-full shadow-modal">
+              <h4 className="text-sm font-semibold text-warning mb-2">Truncate Conversation?</h4>
               <p className="text-xs text-primary mb-4 leading-relaxed">
                 Resending from this message will drop {confirmDropCount} subsequent message(s). Are you sure?
               </p>
@@ -2352,7 +2352,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                     setConfirmDropCount(null);
                     setPendingResendAction(null);
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-primary"
+                  className="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-primary cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2363,7 +2363,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                     setPendingResendAction(null);
                     action?.();
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-medium text-primary"
+                  className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-xs font-medium text-[var(--on-accent)] cursor-pointer"
                 >
                   Continue
                 </button>
@@ -2375,13 +2375,13 @@ export const ChatMode: React.FC<ChatModeProps> = ({
         {/* In-app Alert Modal */}
         {alertModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4">
-            <div className="bg-sidebar border border-amber-500/50 rounded-xl p-5 max-w-sm w-full shadow-2xl">
-              <h4 className="text-sm font-semibold text-amber-300 mb-2">{alertModal.title}</h4>
+            <div className="bg-sidebar border border-warning/40 rounded-xl p-5 max-w-sm w-full shadow-modal">
+              <h4 className="text-sm font-semibold text-warning mb-2">{alertModal.title}</h4>
               <p className="text-xs text-primary mb-4 leading-relaxed">{alertModal.message}</p>
               <div className="flex justify-end">
                 <button
                   onClick={() => setAlertModal(null)}
-                  className="px-3 py-1.5 rounded-lg bg-accent hover:opacity-90 text-xs font-medium text-primary transition-opacity"
+                  className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-xs font-medium text-[var(--on-accent)] transition-opacity cursor-pointer"
                 >
                   OK
                 </button>

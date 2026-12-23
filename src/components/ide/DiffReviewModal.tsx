@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { DiffEditor } from '@monaco-editor/react';
 import { X, Check, RotateCcw, FileText } from 'lucide-react';
 import { FileDiffItem } from '../../types';
-import { getLanguageForFile } from '../../lib/monacoConfig';
+import { getLanguageForFile, syncMonacoTheme } from '../../lib/monacoConfig';
 
 interface DiffReviewModalProps {
   diffs: FileDiffItem[];
@@ -63,18 +63,15 @@ export const DiffReviewModal: React.FC<DiffReviewModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const [monacoTheme, setMonacoTheme] = useState<'vs' | 'vs-dark'>(() =>
-    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme-base') === 'light'
-      ? 'vs'
-      : 'vs-dark'
-  );
+  const [monacoTheme, setMonacoTheme] = useState<string>(() => syncMonacoTheme());
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    setMonacoTheme(syncMonacoTheme());
     const obs = new MutationObserver(() => {
-      setMonacoTheme(document.documentElement.getAttribute('data-theme-base') === 'light' ? 'vs' : 'vs-dark');
+      setMonacoTheme(syncMonacoTheme());
     });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-base'] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-base'] });
     return () => obs.disconnect();
   }, []);
 

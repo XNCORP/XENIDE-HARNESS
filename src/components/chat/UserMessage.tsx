@@ -250,7 +250,7 @@ export const UserMessage: React.FC<UserMessageProps> = React.memo(({
               aria-label="Copy message"
             >
               {isCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-success" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}

@@ -229,12 +229,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
       case 'tsx':
       case 'js':
       case 'jsx':
-        return <FileCode className="w-4 h-4 text-blue-400 shrink-0" />;
+        return <FileCode className="w-4 h-4 text-accent shrink-0" />;
       case 'json':
-        return <FileJson className="w-4 h-4 text-yellow-400 shrink-0" />;
+        return <FileJson className="w-4 h-4 text-warning shrink-0" />;
       case 'md':
       case 'txt':
-        return <FileText className="w-4 h-4 text-emerald-400 shrink-0" />;
+        return <FileText className="w-4 h-4 text-success shrink-0" />;
       default:
         return <File className="w-4 h-4 text-secondary shrink-0" />;
     }

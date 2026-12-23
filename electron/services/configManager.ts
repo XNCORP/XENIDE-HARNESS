@@ -39,8 +39,37 @@ function normalizeProfileName(name: unknown): string {
 }
 
 const VALID_THEMES = new Set<ThemeId>([
-  'system', 'dark', 'light', 'midnight', 'forest', 'rose', 'violet', 'arctic',
+  'system',
+  'dark',
+  'light',
+  'obsidian',
+  'graphite',
+  'tokyo-night',
+  'nord',
+  'dracula',
+  'catppuccin',
+  'emerald',
+  'amber',
+  'paper',
+  'solar-light',
+  'frost',
 ]);
+
+const LEGACY_THEME_MAP: Record<string, ThemeId> = {
+  midnight: 'tokyo-night',
+  forest: 'emerald',
+  rose: 'dracula',
+  violet: 'catppuccin',
+  arctic: 'frost',
+};
+
+function normalizeThemeId(val: unknown): ThemeId {
+  if (typeof val === 'string') {
+    if (VALID_THEMES.has(val as ThemeId)) return val as ThemeId;
+    if (val in LEGACY_THEME_MAP) return LEGACY_THEME_MAP[val];
+  }
+  return 'system';
+}
 
 const DEFAULT_CONFIG: AppConfig = {
   baseUrl: 'https://openrouter.ai/api/v1',
@@ -416,9 +445,7 @@ export class ConfigManager {
           hasApiKey: Boolean(loadedKey),
         };
 
-        if (!VALID_THEMES.has(loadedConfig.theme as ThemeId)) {
-          loadedConfig.theme = 'system';
-        }
+        loadedConfig.theme = normalizeThemeId(loadedConfig.theme);
         loadedConfig.profileName = normalizeProfileName(loadedConfig.profileName);
 
         // auto-all never persists across restart; default to 'ask' on launch

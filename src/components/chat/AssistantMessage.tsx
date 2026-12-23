@@ -126,8 +126,8 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
           ) : null}
 
           {error && (
-            <div className="mt-[8px] p-3 rounded-[8px] bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-start gap-2">
-              <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+            <div className="mt-[8px] p-3 rounded-[8px] bg-danger-soft border border-danger/30 text-xs text-danger flex items-start gap-2">
+              <AlertCircle className="w-3.5 h-3.5 text-danger shrink-0 mt-0.5" />
               <span className="leading-relaxed select-text">{error}</span>
             </div>
           )}
@@ -146,13 +146,13 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
           {(isStopped || cutOff) && (
             <div className="mt-[8px] flex flex-wrap items-center gap-2">
               {isStopped && (
-                <span className="inline-flex items-center text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400">
+                <span className="inline-flex items-center text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-danger-soft border border-danger/30 text-danger">
                   Stopped
                 </span>
               )}
 
               {cutOff && (
-                <span className="inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                <span className="inline-flex items-center text-[10px] font-mono px-1.5 py-0.5 rounded bg-warning-soft border border-warning/30 text-warning">
                   Response cut off (max tokens)
                 </span>
               )}
@@ -175,7 +175,7 @@ export const AssistantMessage: React.FC<AssistantMessageProps> = React.memo(({
               aria-label="Copy message"
             >
               {isCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-success" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}

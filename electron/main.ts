@@ -173,19 +173,25 @@ function createWindow() {
   const savedWinState = loadWindowState(winUserData, workAreas);
 
   const THEME_BG: Record<string, string> = {
-    dark: '#121212',
-    light: '#f4f3f1',
-    midnight: '#0b1020',
-    forest: '#0e1512',
-    rose: '#161013',
-    violet: '#110f18',
-    arctic: '#eaf0f6',
+    dark: '#0f0f11',
+    light: '#f6f6f7',
+    obsidian: '#000000',
+    graphite: '#1a1c1f',
+    'tokyo-night': '#16161e',
+    nord: '#272c36',
+    dracula: '#21222c',
+    catppuccin: '#181825',
+    emerald: '#0b1210',
+    amber: '#14100b',
+    paper: '#f3eee3',
+    'solar-light': '#eee8d5',
+    frost: '#e8eef5',
   };
   const savedTheme = configManager?.getPublic()?.theme || 'system';
   const resolvedBgKey = savedTheme === 'system'
     ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
     : savedTheme;
-  const initialBgColor = THEME_BG[resolvedBgKey] || '#121212';
+  const initialBgColor = THEME_BG[resolvedBgKey] || '#0f0f11';
 
   mainWindow = new BrowserWindow({
     title: 'XENIDE',

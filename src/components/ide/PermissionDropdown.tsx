@@ -28,28 +28,28 @@ const OPTIONS: OptionConfig[] = [
     id: 'plan',
     label: 'Plan',
     shortLabel: 'Plan',
-    dotColor: 'bg-emerald-500',
+    dotColor: 'bg-success',
     description: 'Read-only exploration & planning (no edits or commands)',
   },
   {
     id: 'ask',
     label: 'Ask',
     shortLabel: 'Ask',
-    dotColor: 'bg-zinc-400',
+    dotColor: 'bg-muted',
     description: 'Ask before every edit and command',
   },
   {
     id: 'auto-edit',
     label: 'Auto-Edit',
     shortLabel: 'Edit',
-    dotColor: 'bg-blue-500',
+    dotColor: 'bg-accent',
     description: 'Apply edits automatically, ask before commands',
   },
   {
     id: 'auto-all',
     label: 'Auto-All',
     shortLabel: 'All',
-    dotColor: 'bg-amber-500',
+    dotColor: 'bg-warning',
     description: 'Run everything without asking (use with care)',
   },
 ];
@@ -146,7 +146,7 @@ export const PermissionDropdown: React.FC<PermissionDropdownProps> = ({
         className={`h-8 ${collapseLabel ? 'w-8 px-0 justify-center' : 'px-3'} rounded-[8px] bg-app hover:bg-hover flex items-center gap-2 text-sm font-medium transition-colors select-none shrink-0 whitespace-nowrap focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-1 focus-visible:ring-accent/40 focus-visible:ring-offset-0 outline-none ${
           disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         } ${
-          isAutoAll ? 'text-amber-500' : 'text-secondary hover:text-primary'
+          isAutoAll ? 'text-warning' : 'text-secondary hover:text-primary'
         }`}
         title={disabled ? `Permission Mode: ${currentOption.label} (stop task to change)` : `Permission Mode: ${currentOption.label}`}
         aria-haspopup="menu"

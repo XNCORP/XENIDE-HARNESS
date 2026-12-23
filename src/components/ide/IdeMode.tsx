@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import Editor from '@monaco-editor/react';
 import '../../lib/monacoConfig';
-import { getLanguageForFile, disposeMonacoModel, disposeUnusedMonacoModels } from '../../lib/monacoConfig';
+import { getLanguageForFile, disposeMonacoModel, disposeUnusedMonacoModels, syncMonacoTheme } from '../../lib/monacoConfig';
 import {
   FolderOpen,
   Play,
@@ -227,17 +227,14 @@ export const IdeMode: React.FC<IdeModeProps> = ({
   const [isQueuePaused, setIsQueuePaused] = useState(false);
   taskQueueRef.current = taskQueue;
 
-  const [monacoTheme, setMonacoTheme] = useState<'vs' | 'vs-dark'>(() =>
-    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme-base') === 'light'
-      ? 'vs'
-      : 'vs-dark'
-  );
+  const [monacoTheme, setMonacoTheme] = useState<string>(() => syncMonacoTheme());
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    setMonacoTheme(syncMonacoTheme());
     const obs = new MutationObserver(() => {
-      setMonacoTheme(document.documentElement.getAttribute('data-theme-base') === 'light' ? 'vs' : 'vs-dark');
+      setMonacoTheme(syncMonacoTheme());
     });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-base'] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-base'] });
     return () => obs.disconnect();
   }, []);
 
@@ -1286,7 +1283,7 @@ function makeShortId(prefix: string): string {
               {hasXlaudeMd ? (
                 <div className="flex items-center gap-1.5">
                   <span
-                    className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-medium flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    className="px-2 py-0.5 rounded-full bg-success-soft text-success border border-success/30 text-[11px] font-medium flex items-center gap-1 shrink-0 whitespace-nowrap"
                     title={loadedInstructions.length > 0 ? `Loaded: ${loadedInstructions.join(', ')}` : 'Workspace instructions file'}
                   >
                     <FileCheck className="w-3 h-3" /> XENIDE.md{loadedInstructions.length > 0 ? ` (${loadedInstructions.length})` : ''}
@@ -1299,8 +1296,8 @@ function makeShortId(prefix: string): string {
                     }}
                     className={`px-2 py-0.5 rounded-full text-[11px] border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                       isWorkspaceTrusted
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                        : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+                        ? 'bg-success-soft text-success border-success/30'
+                        : 'bg-warning-soft text-warning border-warning/30 hover:opacity-90'
                     }`}
                     title={isWorkspaceTrusted ? 'Workspace instructions and local skills are trusted (click to untrust)' : 'Workspace instructions and local skills are skipped until trusted (click to trust)'}
                   >
@@ -1947,17 +1944,17 @@ function makeShortId(prefix: string): string {
                               </div>
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {isSecret && (
-                                  <span className="bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded text-[10px] font-semibold">
+                                  <span className="bg-warning-soft text-warning border border-warning/30 px-2 py-0.5 rounded text-[10px] font-semibold">
                                     Secret Path
                                   </span>
                                 )}
                                 {isCompound && (
-                                  <span className="bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded text-[10px] font-semibold">
+                                  <span className="bg-warning-soft text-warning border border-warning/30 px-2 py-0.5 rounded text-[10px] font-semibold">
                                     Compound Command
                                   </span>
                                 )}
                                 {isOutside && (
-                                  <span className="bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded text-[10px] font-semibold">
+                                  <span className="bg-danger-soft text-danger border border-danger/30 px-2 py-0.5 rounded text-[10px] font-semibold">
                                     Outside Workspace
                                   </span>
                                 )}
@@ -1972,7 +1969,7 @@ function makeShortId(prefix: string): string {
                               </p>
                             )}
                             {isOutside && (
-                              <p className="text-[11px] text-amber-300/90">
+                              <p className="text-[11px] text-warning">
                                 Approving grants read/scan access to the entire outside folder tree for this task.
                               </p>
                             )}
@@ -2104,7 +2101,7 @@ function makeShortId(prefix: string): string {
           className="bg-sidebar border-t border-divider px-4 py-2 flex items-center justify-between gap-3 text-[12px] shrink-0 select-none"
         >
           <div className="flex items-center gap-2 min-w-0 text-secondary">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <AlertCircle className="w-3.5 h-3.5 text-warning shrink-0" />
             <span className="truncate">
               {workspaceValidation?.status === 'missing'
                 ? 'Project folder missing — Possibly moved to a new location or deleted.'
@@ -2149,10 +2146,10 @@ function makeShortId(prefix: string): string {
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 !isWorkspaceReady
-                  ? 'bg-zinc-500'
+                  ? 'bg-muted'
                   : isRunning
-                  ? 'bg-amber-500 animate-pulse'
-                  : 'bg-emerald-500'
+                  ? 'bg-warning animate-pulse'
+                  : 'bg-success'
               }`}
             />
           </span>
@@ -2191,10 +2188,10 @@ function makeShortId(prefix: string): string {
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 permissionMode === 'auto-all'
-                  ? 'bg-amber-500 animate-pulse'
+                  ? 'bg-warning animate-pulse'
                   : permissionMode === 'auto-edit'
-                  ? 'bg-blue-500'
-                  : 'bg-zinc-400'
+                  ? 'bg-accent'
+                  : 'bg-muted'
               }`}
             />
             <span>

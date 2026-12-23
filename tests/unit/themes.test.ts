@@ -7,9 +7,9 @@ import * as os from 'os';
 import * as path from 'path';
 import { ConfigManager } from '../../electron/services/configManager';
 import { ConfigSaveSchema } from '../../electron/ipc/schemas';
-import { resolveTheme, isLightTheme, isValidThemeId, VALID_THEME_IDS } from '../../src/lib/theme';
+import { resolveTheme, isLightTheme, isValidThemeId, migrateThemeId, VALID_THEME_IDS } from '../../src/lib/theme';
 
-describe('Phase 4: Themes & Appearance', () => {
+describe('Phase 1: Themes & Appearance', () => {
   let tmpDir: string;
 
   beforeEach(() => {
@@ -20,23 +20,40 @@ describe('Phase 4: Themes & Appearance', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('validates theme IDs in ConfigSaveSchema', () => {
+  it('validates all 14 theme IDs in ConfigSaveSchema', () => {
+    expect(VALID_THEME_IDS).toHaveLength(14);
     for (const id of VALID_THEME_IDS) {
       expect(ConfigSaveSchema.safeParse({ theme: id }).success).toBe(true);
     }
     expect(ConfigSaveSchema.safeParse({ theme: 'neon-invalid' }).success).toBe(false);
   });
 
-  it('persists valid theme across ConfigManager reload and falls back to system on invalid stored theme', async () => {
+  it('persists valid theme across ConfigManager reload and migrates legacy theme IDs without warning', async () => {
     const cm1 = new ConfigManager(tmpDir);
     expect(cm1.getPublic().theme).toBe('system');
 
-    await cm1.save({ theme: 'forest' });
+    await cm1.save({ theme: 'tokyo-night' });
     const cm2 = new ConfigManager(tmpDir);
-    expect(cm2.getPublic().theme).toBe('forest');
+    expect(cm2.getPublic().theme).toBe('tokyo-night');
 
-    // Corrupt theme field in stored JSON
     const cfgPath = path.join(tmpDir, 'xlaude_config.json');
+    for (const [legacy, expected] of [
+      ['midnight', 'tokyo-night'],
+      ['forest', 'emerald'],
+      ['rose', 'dracula'],
+      ['violet', 'catppuccin'],
+      ['arctic', 'frost'],
+    ] as const) {
+      const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      raw.theme = legacy;
+      fs.writeFileSync(cfgPath, JSON.stringify(raw, null, 2), 'utf8');
+
+      const cmMig = new ConfigManager(tmpDir);
+      expect(cmMig.getPublic().theme).toBe(expected);
+      expect(cmMig.getPublic().configWarnings ?? []).toEqual([]);
+    }
+
+    // Corrupt theme field falls back to 'system'
     const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
     raw.theme = 'invalid-theme-xyz';
     fs.writeFileSync(cfgPath, JSON.stringify(raw, null, 2), 'utf8');
@@ -49,17 +66,17 @@ describe('Phase 4: Themes & Appearance', () => {
     expect(resolveTheme('system', true)).toBe('dark');
     expect(resolveTheme('system', false)).toBe('light');
     expect(resolveTheme(undefined, false)).toBe('light');
-    expect(resolveTheme('midnight', false)).toBe('midnight');
-    expect(resolveTheme('arctic', true)).toBe('arctic');
-    expect(isValidThemeId('rose')).toBe(true);
-    expect(isValidThemeId('unknown')).toBe(false);
+    expect(resolveTheme('tokyo-night', false)).toBe('tokyo-night');
+    expect(resolveTheme('frost', true)).toBe('frost');
+    expect(migrateThemeId('midnight')).toBe('tokyo-night');
+    expect(isValidThemeId('dracula')).toBe(true);
+    expect(isValidThemeId('midnight')).toBe(false);
 
-    expect(isLightTheme('light')).toBe(true);
-    expect(isLightTheme('arctic')).toBe(true);
-    expect(isLightTheme('dark')).toBe(false);
-    expect(isLightTheme('midnight')).toBe(false);
-    expect(isLightTheme('forest')).toBe(false);
-    expect(isLightTheme('rose')).toBe(false);
-    expect(isLightTheme('violet')).toBe(false);
+    for (const lightId of ['light', 'paper', 'solar-light', 'frost'] as const) {
+      expect(isLightTheme(lightId)).toBe(true);
+    }
+    for (const darkId of ['dark', 'obsidian', 'graphite', 'tokyo-night', 'nord', 'dracula', 'catppuccin', 'emerald', 'amber'] as const) {
+      expect(isLightTheme(darkId)).toBe(false);
+    }
   });
 });

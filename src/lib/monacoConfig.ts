@@ -34,6 +34,36 @@ window.MonacoEnvironment = {
 loader.config({ monaco });
 (window as any).monaco = monaco;
 
+export function syncMonacoTheme(): 'xenide-theme' {
+  if (typeof document === 'undefined') return 'xenide-theme';
+  const styles = getComputedStyle(document.documentElement);
+  const isLight = document.documentElement.getAttribute('data-theme-base') === 'light';
+  const bg = styles.getPropertyValue('--bg-main').trim() || (isLight ? '#ffffff' : '#17171a');
+  const fg = styles.getPropertyValue('--text-primary').trim() || (isLight ? '#1c1c1f' : '#ededf0');
+  const muted = styles.getPropertyValue('--text-muted').trim() || '#8a8a96';
+  const accent = styles.getPropertyValue('--accent').trim() || '#8b7cf6';
+  const elevated = styles.getPropertyValue('--bg-elevated').trim() || bg;
+
+  try {
+    monaco.editor.defineTheme('xenide-theme', {
+      base: isLight ? 'vs' : 'vs-dark',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': bg,
+        'editor.foreground': fg,
+        'editorLineNumber.foreground': muted,
+        'editorCursor.foreground': accent,
+        'editor.lineHighlightBackground': elevated,
+      },
+    });
+    monaco.editor.setTheme('xenide-theme');
+  } catch {
+    // Ignore in test environments without full canvas
+  }
+  return 'xenide-theme';
+}
+
 export function getLanguageForFile(filePath: string): string {
   const ext = filePath.split('.').pop()?.toLowerCase();
   switch (ext) {
