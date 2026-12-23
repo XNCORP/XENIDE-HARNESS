@@ -11,7 +11,7 @@ echo ========================================================================
 echo.
 echo  Target Executables:
 echo    [1] Portable Standalone: XENIDE.exe
-echo    [2] Windows Installer:   XENIDE SETUP.exe
+echo    [2] Windows Installer:   XENIDE-Setup.exe
 echo.
 echo ========================================================================
 echo.
@@ -42,8 +42,8 @@ if not exist "%~dp0output\release" mkdir "%~dp0output\release"
 if exist "%~dp0output\build\XENIDE.exe" (
     copy /y "%~dp0output\build\XENIDE.exe" "%~dp0output\release\XENIDE.exe" >nul
 )
-if exist "%~dp0output\build\XENIDE SETUP.exe" (
-    copy /y "%~dp0output\build\XENIDE SETUP.exe" "%~dp0output\release\XENIDE SETUP.exe" >nul
+if exist "%~dp0output\build\XENIDE-Setup.exe" (
+    copy /y "%~dp0output\build\XENIDE-Setup.exe" "%~dp0output\release\XENIDE-Setup.exe" >nul
 )
 
 call node "%~dp0scripts\fix-win-integrity.cjs"
@@ -60,8 +60,8 @@ echo.
 if exist "%~dp0output\release\XENIDE.exe" (
     echo   [+] Portable:  output\release\XENIDE.exe
 )
-if exist "%~dp0output\release\XENIDE SETUP.exe" (
-    echo   [+] Installer: output\release\XENIDE SETUP.exe
+if exist "%~dp0output\release\XENIDE-Setup.exe" (
+    echo   [+] Installer: output\release\XENIDE-Setup.exe
 )
 echo.
 echo ========================================================================

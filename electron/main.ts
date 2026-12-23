@@ -15,6 +15,8 @@ import { McpManager } from './mcp/mcpManager';
 import { registerConfigIpc } from './ipc/config';
 import { registerThreadsIpc } from './ipc/threads';
 import { registerIdeHistoryIpc } from './ipc/ideHistory';
+import { registerUpdateIpc } from './ipc/update';
+import { UpdateManager } from './services/updateManager';
 import { ChatStreamManager } from './ipc/chat';
 import { AgentIpcManager } from './ipc/agent';
 import { TerminalManager } from './ipc/terminal';
@@ -72,6 +74,7 @@ let threadManager: ThreadManager;
 let ideHistoryManager: IdeHistoryManager;
 let checkpointManager: CheckpointManager;
 let mcpManager: McpManager;
+let updateManager: UpdateManager;
 let activeWorkspacePath: string | null = null;
 
 const chatStreamManager = new ChatStreamManager();
@@ -253,6 +256,7 @@ function createWindow() {
       mainWindow.show();
     }
     triggerMcpConnect();
+    updateManager?.startAutoCheckSchedule();
   });
 
   const fallbackShowTimer = setTimeout(() => {
@@ -341,6 +345,9 @@ function createWindow() {
   });
 
   mainWindow.on('close', (event) => {
+    if (isQuitting) {
+      return;
+    }
     terminalManager.killLastShellProcess();
     terminalManager.killAllProcesses();
     configManager.clearDecryptedSecrets();
@@ -593,45 +600,59 @@ app.whenReady().then(async () => {
 });
 
 let isQuitting = false;
+let cleanupPromise: Promise<void> | null = null;
+
+async function cleanupBeforeQuit(): Promise<void> {
+  if (cleanupPromise) return cleanupPromise;
+  cleanupPromise = (async () => {
+    updateManager?.dispose();
+    stopWorkspaceWatcher();
+    terminalManager.killAllProcesses();
+    configManager?.clearDecryptedSecrets();
+    agentIpcManager.clearPendingApprovals('window_closed');
+    chatStreamManager.killAllChatStreams();
+    agentIpcManager.abortCurrentEngine();
+
+    await new Promise<void>((resolve) => {
+      let done = false;
+      let flushTimeout: ReturnType<typeof setTimeout> | null = null;
+      const finish = async () => {
+        if (done) return;
+        done = true;
+        if (flushTimeout) clearTimeout(flushTimeout);
+        ipcMain.removeListener('app:flush-done', onFlushDone);
+        try {
+          if (mcpManager) {
+            await Promise.race([mcpManager.disconnectAll(), new Promise((r) => setTimeout(r, 1500))]);
+          }
+        } catch {}
+        resolve();
+      };
+      const onFlushDone = () => { void finish(); };
+
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        ipcMain.once('app:flush-done', onFlushDone);
+        flushTimeout = setTimeout(() => { void finish(); }, 1000);
+        try {
+          mainWindow.webContents.send('app:flush');
+        } catch {
+          void finish();
+        }
+      } else {
+        void finish();
+      }
+    });
+  })();
+  return cleanupPromise;
+}
+
 app.on('before-quit', (event) => {
   if (isQuitting) return;
   isQuitting = true;
   event.preventDefault();
-
-  stopWorkspaceWatcher();
-  terminalManager.killAllProcesses();
-  configManager?.clearDecryptedSecrets();
-  agentIpcManager.clearPendingApprovals('window_closed');
-  chatStreamManager.killAllChatStreams();
-  agentIpcManager.abortCurrentEngine();
-
-  let done = false;
-  let flushTimeout: ReturnType<typeof setTimeout> | null = null;
-  const finish = async () => {
-    if (done) return;
-    done = true;
-    if (flushTimeout) clearTimeout(flushTimeout);
-    ipcMain.removeListener('app:flush-done', onFlushDone);
-    try {
-      if (mcpManager) {
-        await Promise.race([mcpManager.disconnectAll(), new Promise((r) => setTimeout(r, 1500))]);
-      }
-    } catch {}
+  void cleanupBeforeQuit().then(() => {
     app.exit(0);
-  };
-  const onFlushDone = () => { void finish(); };
-
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    ipcMain.once('app:flush-done', onFlushDone);
-    flushTimeout = setTimeout(() => { void finish(); }, 1000);
-    try {
-      mainWindow.webContents.send('app:flush');
-    } catch {
-      void finish();
-    }
-  } else {
-    void finish();
-  }
+  });
 });
 
 app.on('window-all-closed', () => {
@@ -718,6 +739,24 @@ function setupIpcHandlers() {
   });
 
   registerClipboardIpc(() => mainWindow);
+
+  updateManager = new UpdateManager({
+    logger: appLogger,
+    onStateChange: (state) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update:state', state);
+      }
+    },
+    isActiveWorkRunning: () =>
+      agentIpcManager.isTaskRunning() ||
+      chatStreamManager.hasActiveStreams() ||
+      terminalManager.hasActiveProcesses(),
+    prepareForInstall: async () => {
+      isQuitting = true;
+      await cleanupBeforeQuit();
+    },
+  });
+  registerUpdateIpc(updateManager, () => mainWindow);
 
   guardedHandle('app:open-logs', () => mainWindow, async () => {
     if (!appLogger) return false;

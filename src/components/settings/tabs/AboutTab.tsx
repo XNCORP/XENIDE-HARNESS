@@ -2,11 +2,14 @@
 // Copyright (c) 2026 Md Rashedul Islam
 
 import React from 'react';
-import { CloudOff, ExternalLink, Lock, Shield, Terminal } from 'lucide-react';
+import { CloudOff, ExternalLink, Lock, RefreshCw, Shield, Terminal } from 'lucide-react';
+import { UpdateState } from '../../../types';
 import { Badge, Button, Card, Section, StatStrip } from '../SettingsPrimitives';
 
 interface AboutTabProps {
   logoNode: React.ReactNode;
+  updateState?: UpdateState | null;
+  onCheckForUpdates?: () => void;
 }
 
 const TECH_SPECS = [
@@ -34,25 +37,57 @@ const GUARANTEES = [
   },
 ] as const;
 
-export const AboutTab: React.FC<AboutTabProps> = ({ logoNode }) => {
+export const AboutTab: React.FC<AboutTabProps> = ({
+  logoNode,
+  updateState,
+  onCheckForUpdates,
+}) => {
+  const versionLabel = updateState?.currentVersion ? `v${updateState.currentVersion}` : 'v1.1.0';
+  const isChecking = updateState?.status === 'checking';
+
   return (
     <div className="space-y-6">
       {/* Identity Card */}
-      <Card className="flex items-center gap-4 brand-lockup">
-        {logoNode}
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <h3 className="text-[16px] font-semibold text-primary tracking-tight leading-none">
-              XENIDE Desktop
-            </h3>
-            <Badge tone="accent" className="font-mono">
-              v1.0.1
-            </Badge>
+      <Card className="flex flex-wrap items-center justify-between gap-4 brand-lockup">
+        <div className="flex items-center gap-4 min-w-0">
+          {logoNode}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-[16px] font-semibold text-primary tracking-tight leading-none">
+                XENIDE Desktop
+              </h3>
+              <Badge tone="accent" className="font-mono">
+                {versionLabel}
+              </Badge>
+            </div>
+            <p className="text-[12px] text-secondary mt-1.5 leading-normal">
+              XENIDE HARNESS &bull; Copyright 2026 Md Rashedul Islam
+            </p>
+            {updateState?.isManualCheck && updateState.status === 'not-available' && (
+              <p className="text-[12px] text-success mt-1">You are up to date</p>
+            )}
+            {updateState?.isManualCheck && updateState.status === 'error' && updateState.error && (
+              <p className="text-[12px] text-danger mt-1">{updateState.error}</p>
+            )}
           </div>
-          <p className="text-[12px] text-secondary mt-1.5 leading-normal">
-            XENIDE HARNESS &bull; Copyright 2026 Md Rashedul Islam
-          </p>
         </div>
+
+        {onCheckForUpdates && (
+          <Button
+            variant="secondary"
+            onClick={onCheckForUpdates}
+            disabled={isChecking || updateState?.status === 'downloading'}
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin text-accent' : 'text-secondary'}`} />
+            <span>
+              {isChecking
+                ? 'Checking...'
+                : updateState?.isManualCheck && updateState.status === 'error'
+                  ? 'Retry'
+                  : 'Check for updates'}
+            </span>
+          </Button>
+        )}
       </Card>
 
       {/* Technical Information Strip */}

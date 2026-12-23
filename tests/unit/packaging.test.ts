@@ -79,7 +79,7 @@ describe('Section F: Packaging and Quality', () => {
   });
 
   const releasePortableExe = path.join(rootDir, 'output', 'release', 'XENIDE.exe');
-  const releaseInstallerExe = path.join(rootDir, 'output', 'release', 'XENIDE SETUP.exe');
+  const releaseInstallerExe = path.join(rootDir, 'output', 'release', 'XENIDE-Setup.exe');
   const hasWinReleaseExes =
     process.platform === 'win32' &&
     fs.existsSync(releasePortableExe) &&

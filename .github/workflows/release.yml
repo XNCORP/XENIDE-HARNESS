@@ -67,11 +67,17 @@ jobs:
       - name: Package Windows Installer + Portable
         run: npx electron-builder --win nsis portable --x64 --publish never
 
+      - name: Verify auto-update metadata artifacts
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "output\build\latest.yml")) { throw "Missing output\build\latest.yml" }
+          if (-not (Test-Path "output\build\XENIDE-Setup.exe.blockmap")) { throw "Missing output\build\XENIDE-Setup.exe.blockmap" }
+
       - name: Generate SHA256SUMS.txt
         shell: pwsh
         run: |
           $artifacts = @(
-            "output\build\XENIDE SETUP.exe",
+            "output\build\XENIDE-Setup.exe",
             "output\build\XENIDE.exe"
           )
           $lines = foreach ($a in $artifacts) {
@@ -88,8 +94,10 @@ jobs:
         with:
           name: xenide-windows-x64
           path: |
-            output/build/XENIDE SETUP.exe
+            output/build/XENIDE-Setup.exe
+            output/build/XENIDE-Setup.exe.blockmap
             output/build/XENIDE.exe
+            output/build/latest.yml
             SHA256SUMS.txt
 
   attest-and-draft:
@@ -115,7 +123,7 @@ jobs:
         uses: actions/attest-build-provenance@c074443f1aee8d4aeeae555aebba3282517141b2 # v2.2.3
         with:
           subject-path: |
-            dist-artifacts/output/build/XENIDE SETUP.exe
+            dist-artifacts/output/build/XENIDE-Setup.exe
             dist-artifacts/output/build/XENIDE.exe
 
       - name: Extract Release Notes from CHANGELOG.md
@@ -139,6 +147,8 @@ jobs:
           name: "XENIDE ${{ github.ref_name }}"
           body_path: "release-notes.md"
           files: |
-            dist-artifacts/output/build/XENIDE SETUP.exe
+            dist-artifacts/output/build/XENIDE-Setup.exe
+            dist-artifacts/output/build/XENIDE-Setup.exe.blockmap
             dist-artifacts/output/build/XENIDE.exe
+            dist-artifacts/output/build/latest.yml
             dist-artifacts/SHA256SUMS.txt

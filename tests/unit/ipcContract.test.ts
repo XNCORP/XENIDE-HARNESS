@@ -128,6 +128,12 @@ describe('IPC Contract: every preload invoke/send matches strict main Zod schema
     await exposedApi.windowMaximize();
     await exposedApi.windowClose();
     await exposedApi.isWindowMaximized();
+    await exposedApi.getUpdateState();
+    await exposedApi.checkForUpdates();
+    await exposedApi.downloadUpdate();
+    await exposedApi.cancelUpdateDownload();
+    await exposedApi.installUpdate();
+    await exposedApi.openReleasePage();
     await exposedApi.openLogsFolder();
     await exposedApi.openThirdPartyNotices();
     await exposedApi.copyToClipboard('copied text');
@@ -193,6 +199,12 @@ describe('IPC Contract: every preload invoke/send matches strict main Zod schema
       'app:open-logs': (p) => p === undefined,
       'app:open-notices': (p) => p === undefined,
       'clipboard:write-text': (p) => typeof p === 'string' && p.length <= MAX_CLIPBOARD_TEXT_LENGTH,
+      'update:get-state': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
+      'update:check': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
+      'update:download': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
+      'update:cancel-download': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
+      'update:install': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
+      'update:open-release-page': (p) => schemas.UpdateVoidSchema.safeParse(p).success,
     };
 
     // Every channel in preload.ts MUST be present in schemaByChannel and captured

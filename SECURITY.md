@@ -32,3 +32,9 @@ In scope:
 Known non-sandbox boundaries (out of scope as sandbox bypasses):
 - Commands executed with user approval (or in `auto-all` mode), allowlisted `git` reading `.git/config`, and `npm test` executing repository `package.json` scripts run under the OS user's normal privileges.
 - Local same-user processes with access to the user's OS profile / DPAPI session.
+
+## Auto-Update Trust Model
+
+- Auto-updates are fetched over HTTPS from public GitHub Releases (`XNCORP/XENIDE-HARNESS`) with `electron-updater` SHA-512 checksum verification enabled (`latest.yml`). No GitHub token is embedded in the app.
+- **Unsigned Binaries**: Windows builds are currently unsigned, so `electron-updater` cannot verify an Authenticode publisher signature. Anyone with permission to publish a release on the repository can ship code to users.
+- **Recommendations**: Enable 2FA on the GitHub maintainer account(s) and adopt Authenticode code signing (e.g., via SignPath Foundation) when available.

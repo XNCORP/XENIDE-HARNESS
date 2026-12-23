@@ -19,6 +19,7 @@ import type {
   IdeProjectSummary,
   StoragePathsInfo,
   WorkspaceValidationResult,
+  UpdateState,
 } from '../shared/types';
 
 export interface WindowXlaude {
@@ -131,6 +132,15 @@ export interface WindowXlaude {
   copyToClipboard: (text: string) => Promise<boolean>;
   openLogsFolder?: () => Promise<boolean>;
   openThirdPartyNotices?: () => Promise<boolean>;
+
+  // Auto-update
+  getUpdateState: () => Promise<UpdateState>;
+  checkForUpdates: () => Promise<UpdateState>;
+  downloadUpdate: () => Promise<boolean>;
+  cancelUpdateDownload: () => Promise<boolean>;
+  installUpdate: () => Promise<boolean>;
+  openReleasePage: () => Promise<boolean>;
+  onUpdateState: (cb: (state: UpdateState) => void) => () => void;
 }
 
 declare global {

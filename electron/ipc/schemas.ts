@@ -76,6 +76,7 @@ export const ConfigSaveSchema = z.object({
 }).strict();
 
 export const McpGetStatusSchema = z.void().or(z.undefined());
+export const UpdateVoidSchema = z.void().or(z.undefined());
 export const McpRestartServerSchema = z.object({
   serverName: z.string().min(1),
 }).strict();

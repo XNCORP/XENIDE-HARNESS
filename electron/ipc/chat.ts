@@ -21,6 +21,10 @@ export class ChatStreamManager {
     return this.activeThreadStreams.has(threadId);
   }
 
+  public hasActiveStreams(): boolean {
+    return this.chatStreams.size > 0;
+  }
+
   public killAllChatStreams() {
     for (const stream of this.chatStreams.values()) {
       try { stream.controller.abort(); } catch {}

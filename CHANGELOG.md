@@ -4,6 +4,14 @@ All notable changes to XENIDE are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- **GitHub Releases Auto-Update (Windows)**: Added `UpdateManager` (`electron-updater`), `update:*` guarded IPC channels, startup (5s) and 6-hour background checks for packaged builds, manual **Check for updates** in Settings -> About, themed `UpdateModal` with safe release notes, download progress/cancellation, active-work restart confirmation, and portable-mode GitHub Releases link fallback.
+
+### Changed
+- Renamed NSIS installer artifact to `XENIDE-Setup.exe` (matching `latest.yml` and `XENIDE-Setup.exe.blockmap` for `electron-updater`) and added `build.publish` configuration.
+
 ## [1.0.3] - 2026-12-21
 
 ### Added

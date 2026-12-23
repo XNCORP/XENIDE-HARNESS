@@ -58,6 +58,10 @@ export class TerminalManager {
     }
   }
 
+  public hasActiveProcesses(): boolean {
+    return this.ptyProcesses.size > 0 || this.fallbackProcesses.size > 0 || this.activeShellProcesses.size > 0;
+  }
+
   public killAllProcesses() {
     for (const [_, proc] of this.ptyProcesses.entries()) {
       try {

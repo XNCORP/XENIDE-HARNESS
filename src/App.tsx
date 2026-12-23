@@ -5,7 +5,8 @@ import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 
 import { Header } from './components/layout/Header';
 import { ChatMode } from './components/chat/ChatMode';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { AppConfig, EffortMode, ThemeId, WorkspaceValidationStatus } from './types';
+import { UpdateModal } from './components/common/UpdateModal';
+import { AppConfig, EffortMode, ThemeId, UpdateState, WorkspaceValidationStatus } from './types';
 import { useTheme } from './lib/theme';
 
 // Code-split heavy components with React.lazy and Suspense for faster initial load
@@ -37,6 +38,9 @@ export const App: React.FC = () => {
   const [warningsExpanded, setWarningsExpanded] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
+  const [updateState, setUpdateState] = useState<UpdateState | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState<boolean>(false);
+  const [suppressedUpdateVersion, setSuppressedUpdateVersion] = useState<string | null>(null);
   useTheme(previewTheme ?? config?.theme);
   const [workspacePath, setWorkspacePath] = useState<string | null>(() => {
     if (typeof window !== 'undefined' && typeof window.xlaude?.getActiveWorkspace === 'function') {
@@ -216,6 +220,29 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!window.xlaude?.getUpdateState || !window.xlaude?.onUpdateState) return;
+    const applyUpdateState = (next: UpdateState) => {
+      setUpdateState(next);
+      if (next.status === 'available' && next.availableVersion) {
+        if (next.isManualCheck || suppressedUpdateVersion !== next.availableVersion) {
+          setUpdateModalOpen(true);
+        }
+      } else if (next.status === 'downloading' || next.status === 'downloaded') {
+        setUpdateModalOpen(true);
+      }
+    };
+
+    window.xlaude.getUpdateState().then((s) => {
+      if (s) applyUpdateState(s);
+    }).catch(() => {});
+
+    const unsub = window.xlaude.onUpdateState((s) => {
+      applyUpdateState(s);
+    });
+    return () => unsub();
+  }, [suppressedUpdateVersion]);
+
+  useEffect(() => {
     const preventFileDropNav = (e: DragEvent) => {
       e.preventDefault();
     };
@@ -338,10 +365,39 @@ export const App: React.FC = () => {
               }}
               onPreviewTheme={setPreviewTheme}
               workspacePath={workspacePath}
+              updateState={updateState}
+              onCheckForUpdates={() => {
+                setSuppressedUpdateVersion(null);
+                void window.xlaude?.checkForUpdates?.();
+              }}
             />
           </Suspense>
         )}
       </ErrorBoundary>
+
+      {updateState && (
+        <UpdateModal
+          state={updateState}
+          isOpen={updateModalOpen}
+          onClose={() => setUpdateModalOpen(false)}
+          onCancelVersion={(ver) => {
+            setSuppressedUpdateVersion(ver);
+            setUpdateModalOpen(false);
+          }}
+          onDownload={() => {
+            void window.xlaude?.downloadUpdate?.();
+          }}
+          onCancelDownload={() => {
+            void window.xlaude?.cancelUpdateDownload?.();
+          }}
+          onInstall={() => {
+            void window.xlaude?.installUpdate?.();
+          }}
+          onRetry={() => {
+            void window.xlaude?.checkForUpdates?.();
+          }}
+        />
+      )}
     </div>
   );
 };

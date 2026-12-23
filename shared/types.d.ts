@@ -249,3 +249,33 @@ export interface AgentTaskRequest {
   goal: string;
   model: string;
 }
+
+export type UpdateStatus =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error';
+
+export interface UpdateProgressInfo {
+  percent: number;
+  transferred: number;
+  total: number;
+  bytesPerSecond: number;
+}
+
+export interface UpdateState {
+  status: UpdateStatus;
+  currentVersion: string;
+  availableVersion: string | null;
+  releaseNotes: string | null;
+  releaseDate: string | null;
+  progress: UpdateProgressInfo | null;
+  error: string | null;
+  isPortable: boolean;
+  isPackaged: boolean;
+  isManualCheck: boolean;
+  activeWorkRunning?: boolean;
+}

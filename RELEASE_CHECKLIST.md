@@ -41,12 +41,13 @@ git push origin v1.0.0
 ```
 
 1. Wait for `.github/workflows/release.yml` to finish and create the **Draft** release.
-2. Download `XENIDE SETUP.exe`, `XENIDE.exe`, and `SHA256SUMS.txt` from the draft release and verify checksums + provenance attestation:
+2. Download `XENIDE-Setup.exe`, `XENIDE-Setup.exe.blockmap`, `XENIDE.exe`, `latest.yml`, and `SHA256SUMS.txt` from the draft release and verify checksums + provenance attestation:
    ```powershell
-   Get-FileHash ".\XENIDE SETUP.exe" -Algorithm SHA256
+   Get-FileHash ".\XENIDE-Setup.exe" -Algorithm SHA256
    Get-FileHash ".\XENIDE.exe" -Algorithm SHA256
    Get-Content ".\SHA256SUMS.txt"
-   gh attestation verify ".\XENIDE SETUP.exe" --owner XNCORP
+   gh attestation verify ".\XENIDE-Setup.exe" --owner XNCORP
    gh attestation verify ".\XENIDE.exe" --owner XNCORP
    ```
-3. Click **Publish release** in GitHub Releases.
+3. Click **Publish release** in GitHub Releases — **required** because `electron-updater` ignores drafts and users cannot see or auto-update to unpublished draft releases.
+4. Do not modify or re-sign `XENIDE-Setup.exe` after `latest.yml` is generated, or `electron-updater` SHA-512 verification will fail.

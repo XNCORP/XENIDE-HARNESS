@@ -15,6 +15,7 @@ import {
   IdeProjectSummary,
   StoragePathsInfo,
   WorkspaceValidationResult,
+  UpdateState,
 } from './types';
 
 contextBridge.exposeInMainWorld('xlaude', {
@@ -236,4 +237,17 @@ contextBridge.exposeInMainWorld('xlaude', {
   // App utilities
   openLogsFolder: (): Promise<boolean> => ipcRenderer.invoke('app:open-logs'),
   openThirdPartyNotices: (): Promise<boolean> => ipcRenderer.invoke('app:open-notices'),
+
+  // Auto-update
+  getUpdateState: (): Promise<UpdateState> => ipcRenderer.invoke('update:get-state'),
+  checkForUpdates: (): Promise<UpdateState> => ipcRenderer.invoke('update:check'),
+  downloadUpdate: (): Promise<boolean> => ipcRenderer.invoke('update:download'),
+  cancelUpdateDownload: (): Promise<boolean> => ipcRenderer.invoke('update:cancel-download'),
+  installUpdate: (): Promise<boolean> => ipcRenderer.invoke('update:install'),
+  openReleasePage: (): Promise<boolean> => ipcRenderer.invoke('update:open-release-page'),
+  onUpdateState: (callback: (state: UpdateState) => void): (() => void) => {
+    const handler = (_: any, state: UpdateState) => callback(state);
+    ipcRenderer.on('update:state', handler);
+    return () => ipcRenderer.removeListener('update:state', handler);
+  },
 });

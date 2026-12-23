@@ -20,6 +20,7 @@ import {
   StoragePathsInfo,
   IdeProjectSummary,
   ThemeId,
+  UpdateState,
 } from '../../types';
 import { Checkbox } from '../common/Checkbox';
 import { useThemedLogo } from '../../lib/useThemedLogo';
@@ -49,6 +50,8 @@ interface SettingsModalProps {
   onSave: (config: Partial<AppConfig> & { clearApiKey?: boolean }) => Promise<void>;
   onPreviewTheme?: (theme: ThemeId | null) => void;
   workspacePath?: string | null;
+  updateState?: UpdateState | null;
+  onCheckForUpdates?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -58,6 +61,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSave,
   onPreviewTheme,
   workspacePath,
+  updateState,
+  onCheckForUpdates,
 }) => {
   const [activeTab, setActiveTab] = useState<'provider' | 'model' | 'agent' | 'skills' | 'mcp' | 'storage' | 'appearance' | 'about'>('provider');
   const logoUrl = useThemedLogo();
@@ -763,6 +768,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className="w-12 h-12 block shrink-0 flex-shrink-0 rounded-lg object-contain"
                 />
               }
+              updateState={updateState}
+              onCheckForUpdates={onCheckForUpdates}
             />
           )}
       </div>

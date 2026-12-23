@@ -1,6 +1,6 @@
 {
   "name": "xenide",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Standalone AI Assistant & Autonomous Coding Environment (XENIDE)",
   "author": "Md Rashedul Islam",
   "license": "Apache-2.0",
@@ -38,6 +38,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "chokidar": "^4.0.3",
+    "electron-updater": "^6.8.11",
     "picomatch": "^2.3.1",
     "undici": "^7.30.2",
     "zod": "^4.6.7"
@@ -131,6 +132,12 @@
     },
     "afterPack": "scripts/after-pack-integrity.cjs",
     "afterAllArtifactBuild": "scripts/fix-win-integrity.cjs",
+    "publish": {
+      "provider": "github",
+      "owner": "XNCORP",
+      "repo": "XENIDE-HARNESS",
+      "releaseType": "release"
+    },
     "win": {
       "target": [
         "nsis",
@@ -147,7 +154,7 @@
       "deleteAppDataOnUninstall": false,
       "license": "LICENSE",
       "shortcutName": "XENIDE",
-      "artifactName": "XENIDE SETUP.${ext}",
+      "artifactName": "XENIDE-Setup.${ext}",
       "uninstallDisplayName": "XENIDE"
     },
     "portable": {

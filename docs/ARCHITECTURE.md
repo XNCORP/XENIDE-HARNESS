@@ -5,8 +5,9 @@ XENIDE is an Electron desktop application with strict process isolation between 
 ## Process Model
 
 1. **Main Process (`electron/main.ts`)**: Owns Electron `BrowserWindow`, native dialogs, filesystem access, `node-pty` terminals, MCP child processes, HTTP provider requests, and `safeStorage` encryption.
-2. **Preload Bridge (`electron/preload.ts`)**: Exposes `window.xlaude` via `contextBridge` with validated IPC channels.
-3. **Renderer (`src/`)**: React 19 UI running with `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, and strict production CSP (`default-src 'self'; connect-src 'self'`).
+- **Preload Bridge (`electron/preload.ts`)**: Exposes `window.xlaude` via `contextBridge` with validated IPC channels.
+- **Auto-Update (`electron/services/updateManager.ts`, `electron/ipc/update.ts`)**: Checks public GitHub Releases via `electron-updater` in packaged builds (`autoDownload = false`, `allowPrerelease = false`, `allowDowngrade = false`), exposes `update:*` channels via `guardedHandle`, runs `cleanupBeforeQuit()` before `quitAndInstall()`, and falls back to opening the Releases page in portable mode.
+- **Renderer (`src/`)**: React 19 UI running with `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, and strict production CSP (`default-src 'self'; connect-src 'self'`).
 
 ## IPC & Sender Validation
 
