@@ -100,6 +100,7 @@ export interface AppConfig {
   permissionRules?: any[];
   mcpReadOnlyTools?: string[];
   chatMcpEnabled?: boolean;
+  chatMcpAccessMode?: 'restricted' | 'unrestricted';
   chatFileAccessEnabled?: boolean;
   chatFileAccessMode?: 'restricted' | 'unrestricted';
   configWarnings?: string[];

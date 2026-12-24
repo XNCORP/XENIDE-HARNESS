@@ -6,7 +6,7 @@ import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
 import { pathToFileURL } from 'url';
-import * as chokidar from 'chokidar';
+import type { FSWatcher } from 'chokidar';
 import { ConfigManager, buildSecurityConfirmationDialogOptions } from './services/configManager';
 import { ThreadManager } from './services/threadManager';
 import { IdeHistoryManager } from './services/ideHistoryManager';
@@ -81,7 +81,7 @@ const chatStreamManager = new ChatStreamManager();
 const agentIpcManager = new AgentIpcManager();
 const terminalManager = new TerminalManager();
 
-let workspaceWatcher: chokidar.FSWatcher | null = null;
+let workspaceWatcher: FSWatcher | null = null;
 let watcherBatcher: ReturnType<typeof createWatcherBatcher> | null = null;
 let watcherGeneration = 0;
 
@@ -98,6 +98,7 @@ function startWorkspaceWatcher(rootPath: string) {
   }, 200, 200);
 
   try {
+    const chokidar = require('chokidar') as typeof import('chokidar');
     workspaceWatcher = chokidar.watch(rootPath, {
       ignored: (filePath: string) => shouldIgnoreWatchPath(rootPath, filePath),
       ignoreInitial: true,

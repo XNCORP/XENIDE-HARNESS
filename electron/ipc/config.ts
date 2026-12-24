@@ -72,6 +72,10 @@ export function registerConfigIpc(
       }
     }
 
+    if (newConfig.chatMcpAccessMode === 'unrestricted' && currentPublic.chatMcpAccessMode !== 'unrestricted') {
+      confirmReasons.push('Chat MCP permission set to unrestricted (MCP tools in Chat mode will run without asking)');
+    }
+
     if (confirmReasons.length > 0) {
       const win = getMainWindow();
       const opts: Electron.MessageBoxOptions = {

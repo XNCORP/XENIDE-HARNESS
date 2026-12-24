@@ -59,6 +59,7 @@ describe('IPC Contract: every preload invoke/send matches strict main Zod schema
       effort: 'medium',
     });
     await exposedApi.stopChatMessage('stream-1');
+    await exposedApi.approveChatAction('11111111-1111-4111-8111-111111111111', true, false);
     await exposedApi.listThreads();
     await exposedApi.getThread('thread-1');
     await exposedApi.saveThread({
@@ -144,6 +145,7 @@ describe('IPC Contract: every preload invoke/send matches strict main Zod schema
       'ai:fetch-models': (p) => schemas.FetchModelsSchema.safeParse(p).success,
       'chat:send': (p) => schemas.ChatSendSchema.safeParse(p).success,
       'chat:stop': (p) => schemas.ChatStopSchema.safeParse(p).success,
+      'chat:approve': (p) => schemas.AgentApproveSchema.safeParse(p).success,
       'thread:list': (p) => schemas.ThreadListSchema.safeParse(p).success,
       'thread:get': (p) => schemas.ThreadGetSchema.safeParse(p).success,
       'thread:save': (p) => schemas.ThreadSaveSchema.safeParse(p).success,

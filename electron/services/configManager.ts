@@ -88,6 +88,7 @@ const DEFAULT_CONFIG: AppConfig = {
   supportsImages: true,
   serifAssistantText: false,
   chatMcpEnabled: false,
+  chatMcpAccessMode: 'restricted',
   chatFileAccessEnabled: false,
   chatFileAccessMode: 'restricted',
 };
@@ -96,7 +97,7 @@ const ALLOWED_KEYS = new Set([
   'baseUrl', 'selectedModel', 'availableModels', 'systemPrompt',
   'temperature', 'permissionMode', 'effortMode', 'maxTokens', 'contextLimit',
   'supportsImages', 'keepImagesInHistory', 'serifAssistantText', 'commandTimeout', 'maxTurns', 'apiKey', 'clearApiKey',
-  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'chatFileAccessEnabled', 'chatFileAccessMode', 'permissionRules', 'profileName', 'modelTierFilter', 'theme', 'chatHistoryPath', 'ideHistoryPath',
+  'provider', 'mcpServers', 'mcpReadOnlyTools', 'chatMcpEnabled', 'chatMcpAccessMode', 'chatFileAccessEnabled', 'chatFileAccessMode', 'permissionRules', 'profileName', 'modelTierFilter', 'theme', 'chatHistoryPath', 'ideHistoryPath',
 ]);
 
 interface StoredConfigFile extends Omit<AppConfig, 'hasApiKey' | 'apiKey'> {
@@ -111,6 +112,7 @@ interface PendingSecurityConfig {
   mcpReadOnlyTools?: string[];
   baseUrl: string;
   permissionMode: AppConfig['permissionMode'];
+  chatMcpAccessMode?: 'restricted' | 'unrestricted';
 }
 
 function canonicalJson(val: unknown): string {
@@ -193,6 +195,7 @@ export class ConfigManager {
     mcpServers?: unknown;
     permissionMode?: unknown;
     permissionRules?: unknown;
+    chatMcpAccessMode?: unknown;
   }): string {
     const secPayload = {
       baseUrl: typeof cfg.baseUrl === 'string' ? cfg.baseUrl : DEFAULT_CONFIG.baseUrl,
@@ -200,6 +203,7 @@ export class ConfigManager {
       mcpServers: cfg.mcpServers && typeof cfg.mcpServers === 'object' ? cfg.mcpServers : {},
       permissionMode: cfg.permissionMode === 'auto-all' ? 'ask' : (cfg.permissionMode || 'ask'),
       permissionRules: Array.isArray(cfg.permissionRules) ? cfg.permissionRules : [],
+      ...(cfg.chatMcpAccessMode === 'unrestricted' ? { chatMcpAccessMode: 'unrestricted' } : {}),
     };
     return this.signer.signPayload(canonicalJson(secPayload));
   }
@@ -238,6 +242,9 @@ export class ConfigManager {
     if (this.pendingSecurityConfig.permissionMode === 'auto-all') {
       items.push('Permission Mode: auto-all');
     }
+    if (this.pendingSecurityConfig.chatMcpAccessMode === 'unrestricted') {
+      items.push('Chat MCP Permission: unrestricted');
+    }
     return items;
   }
 
@@ -251,6 +258,9 @@ export class ConfigManager {
       this.config.mcpReadOnlyTools = pending.mcpReadOnlyTools || [];
       this.config.baseUrl = pending.baseUrl;
       this.config.permissionMode = pending.permissionMode;
+      if (pending.chatMcpAccessMode !== undefined) {
+        this.config.chatMcpAccessMode = pending.chatMcpAccessMode;
+      }
       this.decryptedMcpSecrets.clear();
       if (this.config.mcpServers) {
         for (const [srvName, srvCfg] of Object.entries(this.config.mcpServers)) {
@@ -370,7 +380,8 @@ export class ConfigManager {
           (Array.isArray(parsed.permissionRules) && parsed.permissionRules.length > 0) ||
           (Array.isArray(parsed.mcpReadOnlyTools) && parsed.mcpReadOnlyTools.length > 0) ||
           (parsed.mcpServers && Object.keys(parsed.mcpServers).length > 0) ||
-          parsed.permissionMode === 'auto-all';
+          parsed.permissionMode === 'auto-all' ||
+          parsed.chatMcpAccessMode === 'unrestricted';
 
         // Verify HMAC signature on security-relevant fields BEFORE any legacy migration writes (H-06 / R-03)
         const expectedHmac = this.computeSecurityHmac(parsed);
@@ -485,11 +496,13 @@ export class ConfigManager {
             mcpReadOnlyTools: loadedConfig.mcpReadOnlyTools,
             baseUrl: loadedConfig.baseUrl,
             permissionMode: loadedConfig.permissionMode,
+            chatMcpAccessMode: loadedConfig.chatMcpAccessMode,
           };
           loadedConfig.mcpServers = {};
           loadedConfig.permissionRules = [];
           loadedConfig.mcpReadOnlyTools = [];
           loadedConfig.permissionMode = 'ask';
+          loadedConfig.chatMcpAccessMode = 'restricted';
           loadedConfig.baseUrl = DEFAULT_CONFIG.baseUrl;
           this.decryptedMcpSecrets.clear();
           this.configWarnings.push('Configuration security signature missing or invalid. Security overrides held pending confirmation.');
@@ -677,6 +690,7 @@ export class ConfigManager {
       ...(this.config.keepImagesInHistory !== undefined ? { keepImagesInHistory: this.config.keepImagesInHistory } : {}),
       ...(this.config.serifAssistantText !== undefined ? { serifAssistantText: this.config.serifAssistantText } : {}),
       ...(this.config.chatMcpEnabled !== undefined ? { chatMcpEnabled: this.config.chatMcpEnabled } : {}),
+      ...(this.config.chatMcpAccessMode !== undefined ? { chatMcpAccessMode: this.config.chatMcpAccessMode } : {}),
       ...(this.config.chatFileAccessEnabled !== undefined ? { chatFileAccessEnabled: this.config.chatFileAccessEnabled } : {}),
       ...(this.config.chatFileAccessMode !== undefined ? { chatFileAccessMode: this.config.chatFileAccessMode } : {}),
       ...(this.config.commandTimeout !== undefined ? { commandTimeout: this.config.commandTimeout } : {}),

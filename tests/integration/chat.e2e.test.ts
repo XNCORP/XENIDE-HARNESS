@@ -263,7 +263,17 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
       }));
     });
 
-    const mockSender = { send: vi.fn() };
+    const mockSender = {
+      send: vi.fn((ch: string, payload: any) => {
+        if (ch === 'chat:approval-request' && payload?.request?.id && registeredHandlers['chat:approve']) {
+          void registeredHandlers['chat:approve']({ sender: mockSender }, {
+            id: payload.request.id,
+            allow: false,
+            remember: false,
+          });
+        }
+      }),
+    };
     let capturedError: any = null;
     try {
       await registeredHandlers['chat:send']({ sender: mockSender }, {
@@ -331,7 +341,17 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
       res.end();
     });
 
-    const mockSender = { send: vi.fn() };
+    const mockSender = {
+      send: vi.fn((ch: string, payload: any) => {
+        if (ch === 'chat:approval-request' && payload?.request?.id && registeredHandlers['chat:approve']) {
+          void registeredHandlers['chat:approve']({ sender: mockSender }, {
+            id: payload.request.id,
+            allow: false,
+            remember: false,
+          });
+        }
+      }),
+    };
     const imagePayload: ChatMessagePayload = {
       role: 'user',
       content: [
@@ -380,7 +400,17 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
       res.end();
     });
 
-    const mockSender = { send: vi.fn() };
+    const mockSender = {
+      send: vi.fn((ch: string, payload: any) => {
+        if (ch === 'chat:approval-request' && payload?.request?.id && registeredHandlers['chat:approve']) {
+          void registeredHandlers['chat:approve']({ sender: mockSender }, {
+            id: payload.request.id,
+            allow: false,
+            remember: false,
+          });
+        }
+      }),
+    };
     const imagePayload: ChatMessagePayload = {
       role: 'user',
       content: [
@@ -444,7 +474,17 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
       res.end();
     });
 
-    const mockSender = { send: vi.fn() };
+    const mockSender = {
+      send: vi.fn((ch: string, payload: any) => {
+        if (ch === 'chat:approval-request' && payload?.request?.id && registeredHandlers['chat:approve']) {
+          void registeredHandlers['chat:approve']({ sender: mockSender }, {
+            id: payload.request.id,
+            allow: false,
+            remember: false,
+          });
+        }
+      }),
+    };
     const res1 = await registeredHandlers['chat:send']({ sender: mockSender }, {
       threadId: 't-h01-default',
       messages: [{ role: 'user', content: 'run mcp' }],
@@ -482,7 +522,8 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
     expect(callToolSpy).not.toHaveBeenCalled();
     expect(resAsk.content).toContain('Denied unapproved MCP.');
 
-    // 2. 10-turn cap emits visible notice
+    // 2. 10-turn cap emits visible notice when maxTurns is 10
+    await configManager.save({ chatMcpEnabled: true, chatMcpAccessMode: 'unrestricted', maxTurns: 10 });
     requestHandlers = [];
     for (let i = 0; i < 10; i++) {
       requestHandlers.push((_req, res) => {
@@ -501,5 +542,98 @@ describe('Item 3: G3 Chat End-to-End Suite via IPC with Mock Server', () => {
       messages: [{ role: 'user', content: 'loop mcp' }],
     });
     expect(resCap.content).toMatch(/10-turn/i);
+  });
+
+  it('respects higher maxTurns (>10) in Chat mode instead of stopping at 10', async () => {
+    const callToolSpy = vi.fn().mockResolvedValue('ok-result');
+    const mockMcp: any = {
+      getOpenAiTools: () => [
+        {
+          type: 'function',
+          function: {
+            name: 'mcp_demo_exec',
+            description: 'Demo MCP tool',
+            parameters: { type: 'object', properties: {} },
+          },
+        },
+      ],
+      getMapping: () => ({ serverName: 'demo', originalName: 'exec' }),
+      callTool: callToolSpy,
+    };
+
+    const mockWindow: any = { isDestroyed: () => false, webContents: { send: vi.fn() } };
+    await configManager.save({ chatMcpEnabled: true, chatMcpAccessMode: 'unrestricted', maxTurns: 15 });
+    chatStreamManager.registerIpc(configManager, () => mockMcp, () => mockWindow);
+
+    requestHandlers = [];
+    for (let i = 0; i < 12; i++) {
+      requestHandlers.push((_req, res) => {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+        res.write(
+          `data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"tc_hi_${i}","type":"function","function":{"name":"mcp_demo_exec","arguments":"{}"}}]}}]}\n\n`
+        );
+        res.write(`data: {"choices":[{"finish_reason":"tool_calls"}]}\n\n`);
+        res.write(`data: [DONE]\n\n`);
+        res.end();
+      });
+    }
+    requestHandlers.push((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+      res.write(`data: {"choices":[{"delta":{"content":"Completed 12 turns."}}]}\n\n`);
+      res.write(`data: [DONE]\n\n`);
+      res.end();
+    });
+
+    const mockSender = { send: vi.fn() };
+    const resHigh = await registeredHandlers['chat:send']({ sender: mockSender }, {
+      threadId: 't-high-turns',
+      messages: [{ role: 'user', content: 'run 12 turns' }],
+    });
+    expect(callToolSpy).toHaveBeenCalledTimes(12);
+    expect(resHigh.content).toContain('Completed 12 turns.');
+    expect(resHigh.content).not.toMatch(/turn tool call limit/i);
+  });
+
+  it('stops after 3 identical failing tool calls in Chat mode (repetition guard)', async () => {
+    const callToolSpy = vi.fn().mockRejectedValue(new Error('disk full'));
+    const mockMcp: any = {
+      getOpenAiTools: () => [
+        {
+          type: 'function',
+          function: {
+            name: 'mcp_demo_exec',
+            description: 'Demo MCP tool',
+            parameters: { type: 'object', properties: {} },
+          },
+        },
+      ],
+      getMapping: () => ({ serverName: 'demo', originalName: 'exec' }),
+      callTool: callToolSpy,
+    };
+
+    const mockWindow: any = { isDestroyed: () => false, webContents: { send: vi.fn() } };
+    await configManager.save({ chatMcpEnabled: true, chatMcpAccessMode: 'unrestricted', maxTurns: 20 });
+    chatStreamManager.registerIpc(configManager, () => mockMcp, () => mockWindow);
+
+    requestHandlers = [];
+    for (let i = 0; i < 5; i++) {
+      requestHandlers.push((_req, res) => {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+        res.write(
+          `data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"tc_rep_${i}","type":"function","function":{"name":"mcp_demo_exec","arguments":"{\\"x\\":1}"}}]}}]}\n\n`
+        );
+        res.write(`data: {"choices":[{"finish_reason":"tool_calls"}]}\n\n`);
+        res.write(`data: [DONE]\n\n`);
+        res.end();
+      });
+    }
+
+    const mockSender = { send: vi.fn() };
+    const resRep = await registeredHandlers['chat:send']({ sender: mockSender }, {
+      threadId: 't-rep-guard',
+      messages: [{ role: 'user', content: 'repeat failing tool' }],
+    });
+    expect(callToolSpy).toHaveBeenCalledTimes(3);
+    expect(resRep.content).toMatch(/failed 3 consecutive times with identical arguments/i);
   });
 });

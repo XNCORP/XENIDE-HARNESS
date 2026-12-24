@@ -108,6 +108,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [keepImagesInHistory, setKeepImagesInHistory] = useState(false);
   const [serifAssistantText, setSerifAssistantText] = useState(false);
   const [chatMcpEnabled, setChatMcpEnabled] = useState(false);
+  const [chatMcpAccessMode, setChatMcpAccessMode] = useState<'restricted' | 'unrestricted'>('restricted');
   const [chatFileAccessEnabled, setChatFileAccessEnabled] = useState(false);
   const [chatFileAccessMode, setChatFileAccessMode] = useState<'restricted' | 'unrestricted'>('restricted');
 
@@ -189,6 +190,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setKeepImagesInHistory(config.keepImagesInHistory ?? false);
       setSerifAssistantText(config.serifAssistantText ?? false);
       setChatMcpEnabled(config.chatMcpEnabled ?? false);
+      setChatMcpAccessMode(config.chatMcpAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted');
       setChatFileAccessEnabled(config.chatFileAccessEnabled ?? false);
       setChatFileAccessMode(config.chatFileAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted');
       setPermissionMode(config.permissionMode || 'ask');
@@ -214,6 +216,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         keepImagesInHistory: config.keepImagesInHistory ?? false,
         serifAssistantText: config.serifAssistantText ?? false,
         chatMcpEnabled: config.chatMcpEnabled ?? false,
+        chatMcpAccessMode: config.chatMcpAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted',
         chatFileAccessEnabled: config.chatFileAccessEnabled ?? false,
         chatFileAccessMode: config.chatFileAccessMode === 'unrestricted' ? 'unrestricted' : 'restricted',
         permissionMode: config.permissionMode || 'ask',
@@ -365,6 +368,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     keepImagesInHistory,
     serifAssistantText,
     chatMcpEnabled,
+    chatMcpAccessMode,
     chatFileAccessEnabled,
     chatFileAccessMode,
     permissionMode,
@@ -429,6 +433,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     isOpen,
+    onClose,
     handleRequestClose,
     viewingStderrServer,
     confirmMigrateModal,
@@ -569,6 +574,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         keepImagesInHistory,
         serifAssistantText,
         chatMcpEnabled,
+        chatMcpAccessMode,
         chatFileAccessEnabled,
         chatFileAccessMode,
         provider,
@@ -684,6 +690,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onSerifAssistantTextChange={setSerifAssistantText}
               chatMcpEnabled={chatMcpEnabled}
               onChatMcpEnabledChange={setChatMcpEnabled}
+              chatMcpAccessMode={chatMcpAccessMode}
+              onChatMcpAccessModeChange={setChatMcpAccessMode}
               chatFileAccessEnabled={chatFileAccessEnabled}
               onChatFileAccessEnabledChange={setChatFileAccessEnabled}
               chatFileAccessMode={chatFileAccessMode}
@@ -866,6 +874,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   setMaxTurns(50);
                   setProfileName(config?.defaultProfileName || '');
                   setTheme('system');
+                  setChatMcpAccessMode('restricted');
                   setChatFileAccessEnabled(false);
                   setChatFileAccessMode('restricted');
                   onPreviewTheme?.('system');

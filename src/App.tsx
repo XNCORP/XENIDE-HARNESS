@@ -209,7 +209,10 @@ export const App: React.FC = () => {
   }, [validateWorkspacePath]);
 
   const handleOpenSettings = useCallback(() => setIsSettingsOpen(true), []);
-  const handleCloseSettings = useCallback(() => setIsSettingsOpen(false), []);
+  const handleCloseSettings = useCallback(() => {
+    setPreviewTheme(null);
+    setIsSettingsOpen(false);
+  }, []);
 
   const flushHandlersRef = useRef<Set<() => Promise<void>>>(new Set());
   const registerFlushHandler = useCallback((fn: () => Promise<void>) => {
@@ -354,10 +357,7 @@ export const App: React.FC = () => {
           <Suspense fallback={null}>
             <SettingsModal
               isOpen={isSettingsOpen}
-              onClose={() => {
-                setPreviewTheme(null);
-                handleCloseSettings();
-              }}
+              onClose={handleCloseSettings}
               config={config}
               onSave={async (c) => {
                 await handleSaveConfig(c);

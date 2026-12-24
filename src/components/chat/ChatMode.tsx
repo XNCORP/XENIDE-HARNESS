@@ -1690,9 +1690,13 @@ export const ChatMode: React.FC<ChatModeProps> = ({
                   Restricted
                 </span>
               </div>
-              {(req.preview?.path || req.preview?.command) && (
+              {(req.preview?.path || req.preview?.command || req.preview?.url) && (
                 <div className="text-[12px] text-secondary font-mono break-all">
-                  {[req.preview.path ? `Path: ${req.preview.path}` : '', req.preview.command || '']
+                  {[
+                    req.preview.path ? `Path: ${req.preview.path}` : '',
+                    req.preview.url ? `URL: ${req.preview.url}` : '',
+                    req.preview.command || '',
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </div>

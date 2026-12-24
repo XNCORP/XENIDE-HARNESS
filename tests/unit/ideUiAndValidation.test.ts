@@ -678,10 +678,11 @@ describe('IDE UI & Workspace Folder Validation', () => {
         await appPage.click('button[title="Settings"]');
         await appPage.waitForSelector('h2:has-text("Settings")', { timeout: 5000 });
         await appPage.getByRole('tab', { name: 'Model', exact: true }).click({ timeout: 5000 });
-        const mcpChatToggle = appPage.locator('text=mcpReadOnlyTools');
+        const mcpChatToggle = appPage.locator('text=Allow MCP tools in Chat mode');
         await mcpChatToggle.scrollIntoViewIfNeeded();
         await mcpChatToggle.waitFor({ state: 'visible', timeout: 5000 });
         await mcpChatToggle.click();
+        await appPage.locator('text=MCP permission').waitFor({ state: 'visible', timeout: 5000 });
         await appPage.click('button:has-text("Save & Apply")');
         await appPage.waitForTimeout(150);
 

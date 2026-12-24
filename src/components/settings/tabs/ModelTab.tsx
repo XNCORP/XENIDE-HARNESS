@@ -46,6 +46,8 @@ interface ModelTabProps {
   onSerifAssistantTextChange: (v: boolean) => void;
   chatMcpEnabled: boolean;
   onChatMcpEnabledChange: (v: boolean) => void;
+  chatMcpAccessMode: 'restricted' | 'unrestricted';
+  onChatMcpAccessModeChange: (v: 'restricted' | 'unrestricted') => void;
   chatFileAccessEnabled: boolean;
   onChatFileAccessEnabledChange: (v: boolean) => void;
   chatFileAccessMode: 'restricted' | 'unrestricted';
@@ -76,6 +78,8 @@ export const ModelTab: React.FC<ModelTabProps> = ({
   onSerifAssistantTextChange,
   chatMcpEnabled,
   onChatMcpEnabledChange,
+  chatMcpAccessMode,
+  onChatMcpAccessModeChange,
   chatFileAccessEnabled,
   onChatFileAccessEnabledChange,
   chatFileAccessMode,
@@ -226,12 +230,6 @@ export const ModelTab: React.FC<ModelTabProps> = ({
             title="Serif assistant text"
             description="Render assistant responses in a reading serif typeface (Georgia, Source Serif 4)"
           />
-          <Toggle
-            checked={chatMcpEnabled}
-            onChange={onChatMcpEnabledChange}
-            title="Allow MCP tools in Chat mode"
-            description="Chat MCP calls run only for tools in mcpReadOnlyTools; all other tools are blocked in Chat because Chat has no approval dialog."
-          />
           <div>
             <Toggle
               checked={chatFileAccessEnabled}
@@ -245,7 +243,7 @@ export const ModelTab: React.FC<ModelTabProps> = ({
                   <span className="text-[12px] font-medium text-secondary">
                     File access permission
                   </span>
-                  <div className="w-56">
+                  <div className="w-44">
                     <Select
                       value={chatFileAccessMode}
                       onChange={(val) =>
@@ -253,8 +251,8 @@ export const ModelTab: React.FC<ModelTabProps> = ({
                       }
                       aria-label="Chat file access permission"
                       options={[
-                        { value: 'restricted', label: 'Restricted (Ask permission)' },
-                        { value: 'unrestricted', label: 'Unrestricted (No permission)' },
+                        { value: 'restricted', label: 'Restricted' },
+                        { value: 'unrestricted', label: 'Unrestricted' },
                       ]}
                     />
                   </div>
@@ -263,6 +261,41 @@ export const ModelTab: React.FC<ModelTabProps> = ({
                   {chatFileAccessMode === 'restricted'
                     ? 'Restricted: agent asks for your permission before performing file actions.'
                     : 'Unrestricted: no permission needed for file actions.'}
+                </p>
+              </div>
+            )}
+          </div>
+          <div>
+            <Toggle
+              checked={chatMcpEnabled}
+              onChange={onChatMcpEnabledChange}
+              title="Allow MCP tools in Chat mode"
+              description="Enable connected MCP server tools in Chat mode. Choose Restricted to approve each call or Unrestricted to run without asking."
+            />
+            {chatMcpEnabled && (
+              <div className="pb-3 pt-1 pl-0.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[12px] font-medium text-secondary">
+                    MCP permission
+                  </span>
+                  <div className="w-44">
+                    <Select
+                      value={chatMcpAccessMode}
+                      onChange={(val) =>
+                        onChatMcpAccessModeChange(val === 'unrestricted' ? 'unrestricted' : 'restricted')
+                      }
+                      aria-label="Chat MCP permission"
+                      options={[
+                        { value: 'restricted', label: 'Restricted' },
+                        { value: 'unrestricted', label: 'Unrestricted' },
+                      ]}
+                    />
+                  </div>
+                </div>
+                <p className={`text-[11px] leading-snug ${chatMcpAccessMode === 'unrestricted' ? 'text-warning' : 'text-muted'}`}>
+                  {chatMcpAccessMode === 'restricted'
+                    ? 'Restricted: every MCP call in Chat asks for your permission (including mcpReadOnlyTools).'
+                    : 'Warning: model can run any MCP tool without asking; malicious web content could trigger actions.'}
                 </p>
               </div>
             )}

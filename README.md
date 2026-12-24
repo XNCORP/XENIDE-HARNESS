@@ -73,7 +73,7 @@ Useful commands:
 Settings live in `xlaude_config.json` inside Electron `userData` (`%APPDATA%\XENIDE` on Windows).
 
 - **API Keys**: Encrypted with OS `safeStorage` (Windows DPAPI). Keys are never returned to the renderer after save and are redacted from logs.
-- **Config Signing**: Security-sensitive fields (`baseUrl`, `permissionRules`, `mcpReadOnlyTools`, `mcpServers`, `permissionMode: auto-all`) are HMAC-signed with `xlaude_config.key`. Tampered or externally edited configs prompt for confirmation on startup.
+- **Config Signing**: Security-sensitive fields (`baseUrl`, `permissionRules`, `mcpReadOnlyTools`, `mcpServers`, `permissionMode: auto-all`, `chatMcpAccessMode: unrestricted`) are HMAC-signed with `xlaude_config.key`. Tampered or externally edited configs prompt for confirmation on startup.
 - **Logs & History**: Written under Electron `userData` (`logs/`, `threads/`, `ide-history/`, `checkpoints/`).
 
 ---
@@ -87,7 +87,7 @@ Settings live in `xlaude_config.json` inside Electron `userData` (`%APPDATA%\XEN
 | `auto-edit` | Allowed inside workspace | Prompts | Prompts | Prompts |
 | `auto-all` | Allowed inside workspace | Allowed (unless denylisted) | Allowed | Allowed only if listed in `mcpReadOnlyTools`; others prompt |
 
-Chat mode has no approval dialog, so Chat MCP only runs tools listed in `mcpReadOnlyTools` when `chatMcpEnabled` is on.
+In Chat mode, when `chatMcpEnabled` is on, `chatMcpAccessMode` controls MCP permissions: `restricted` (default) prompts for approval on every MCP call (including `mcpReadOnlyTools`), while `unrestricted` runs MCP calls without prompting (explicit `deny` rules still block in both modes).
 
 ---
 

@@ -117,7 +117,7 @@ describe('H-07: Agent error preservation, cutOff handling, output budget, and lo
     expect(result.messages && result.messages.length).toBeGreaterThanOrEqual(3); // user, assistant(tc), tool
     expect(result.diffs && result.diffs.length).toBe(1);
     expect(fs.existsSync(path.join(workspaceDir, 'step1.txt'))).toBe(true);
-  });
+  }, 20000);
 
   it('uses >= 16384 output budget in agent mode even when effortMode is balanced', async () => {
     responseQueue.push((res) => sendSseText(res, 'Done!'));

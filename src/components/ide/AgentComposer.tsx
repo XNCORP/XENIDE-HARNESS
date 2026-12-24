@@ -14,12 +14,14 @@ import {
   ChevronDown,
   Check,
   Clock,
+  Loader2,
 } from 'lucide-react';
 import { PermissionMode } from '../../types';
 import { PermissionDropdown } from './PermissionDropdown';
 import { SendStopButton } from '../common/SendStopButton';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
-import { ActivityIndicator, RealActivityState } from '../common/ActivityIndicator';
+import { RealActivityState } from '../common/ActivityIndicator';
+import { formatElapsed } from '../../lib/formatElapsed';
 
 export interface IdeAttachment {
   id: string;
@@ -99,7 +101,6 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
   onAttachFiles,
   isRunning,
   elapsedSecs,
-  activityState,
   planMode,
   setPlanMode,
   hasPlan,
@@ -616,15 +617,11 @@ export const AgentComposer: React.FC<AgentComposerProps> = ({
 
           {/* Right Toolbar Controls: [Running / Time] [Token estimate] [Send or Stop] */}
           <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-            {/* Running Activity Indicator + Elapsed Time */}
+            {/* Classic Elapsed Time */}
             {isRunning && (
-              <span className="h-8 px-2.5 rounded-[8px] bg-accent-soft flex items-center shrink-0">
-                <ActivityIndicator
-                  active={isRunning}
-                  stateLabel={activityState}
-                  elapsedSecs={elapsedSecs}
-                  compact
-                />
+              <span className="h-8 px-2.5 rounded-[8px] bg-accent-soft text-accent text-xs font-mono flex items-center gap-1.5 shrink-0">
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                <span>{formatElapsed(elapsedSecs)}</span>
               </span>
             )}
 
