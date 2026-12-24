@@ -624,12 +624,6 @@
   }
 
   .chat-msg-list > .user-msg-row,
-  .chat-msg-list > .assistant-msg-row {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 120px;
-  }
-
-  .chat-msg-list > .user-msg-row,
   .chat-msg-list > .assistant-msg-row,
   .ide-log-list .user-msg-row,
   .ide-log-list .assistant-msg-row {

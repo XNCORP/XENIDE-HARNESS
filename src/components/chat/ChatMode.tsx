@@ -713,7 +713,13 @@ export const ChatMode: React.FC<ChatModeProps> = ({
   };
 
   const scrollToBottom = (smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    if (typeof el.scrollTo === 'function') {
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
   };
 
   useEffect(() => {
@@ -2171,7 +2177,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
       )}
 
       {/* Main chat window */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
+      <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
         {!isSidebarOpen && onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
@@ -2354,7 +2360,7 @@ export const ChatMode: React.FC<ChatModeProps> = ({
             <div
               ref={scrollContainerRef}
               onScroll={handleScroll}
-              className="flex-1 overflow-y-auto py-6"
+              className="flex-1 min-h-0 overflow-y-auto py-6"
             >
               <div className="w-full max-w-[760px] mx-auto px-4 chat-msg-list">
                 {activeThread.messages.length > 200 && !expandedAllMessages[activeThread.id] && (
