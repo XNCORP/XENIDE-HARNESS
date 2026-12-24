@@ -7,5 +7,4 @@ license: Apache-2.0
 repository-code: "https://github.com/XNCORP/XENIDE-HARNESS"
 url: "https://github.com/XNCORP/XENIDE-HARNESS"
 authors:
-  - family-names: "Islam"
-    given-names: "Md Rashedul"
+  - name: "Md Rashedul Islam"
