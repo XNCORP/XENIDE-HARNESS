@@ -341,16 +341,16 @@
   --bg-overlay: rgba(15, 23, 42, 0.36);
   --divider: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.14);
-  --border-focus: rgba(79, 63, 199, 0.78);
+  --border-focus: rgba(67, 50, 184, 0.78);
 
   --text-primary: #1c1c1f;
-  --text-secondary: #52525b;
-  --text-muted: #666670;
+  --text-secondary: #484852;
+  --text-muted: #595962;
 
-  --accent: #4f3fc7;
-  --accent-rgb: 79 63 199;
-  --accent-hover: #4032ad;
-  --accent-soft: rgba(79, 63, 199, 0.09);
+  --accent: #4332b8;
+  --accent-rgb: 67 50 184;
+  --accent-hover: #36279c;
+  --accent-soft: rgba(67, 50, 184, 0.09);
   --on-accent: #ffffff;
   --bg-code: #f2f2f5;
   --bg-terminal: #fbfbfc;

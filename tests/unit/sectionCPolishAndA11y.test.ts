@@ -165,12 +165,14 @@ describe('Section C: Logging, Error Sanitization, Contrast & Axe A11y', () => {
         // Open SettingsModal
         await page.locator('button[title="Settings"]').first().click();
         await page.waitForSelector('h2:has-text("Settings")', { timeout: 15000 });
+        await page.waitForTimeout(350);
         await checkAxe('SettingsModal');
         await page.keyboard.press('Escape');
 
         // Switch to IDE Mode
         await page.click('button[title="IDE Agent Mode"]');
         await page.waitForSelector('button:has-text("Open Project")', { timeout: 15000 });
+        await page.waitForTimeout(350);
         await checkAxe('IdeMode');
       } finally {
         await browser?.close().catch(() => {});

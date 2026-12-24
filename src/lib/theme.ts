@@ -186,7 +186,7 @@ export const THEMES: readonly ThemeMeta[] = [
       main: '#ffffff',
       elevated: '#ffffff',
       text: '#1c1c1f',
-      accent: '#4f3fc7',
+      accent: '#4332b8',
     },
   },
   {
